@@ -4,7 +4,8 @@ LectNotes turns lecture audio or pasted notes into a private study pack with a s
 
 ## Features
 
-- Email/password accounts and Google Sign-In.
+- Google Sign-In with verified-email enforcement.
+- Microphone recording that feeds recorded audio into the chunked transcription pipeline after pausing.
 - Audio transcription and transcript-based study packs through the Gemini API.
 - Saved, private lectures with transcript, rename, retry, and delete flows.
 - English, Hindi, Marathi, and automatic language options.
@@ -94,8 +95,8 @@ Private lecture routes require the `lectnote_session` HTTP-only cookie.
 | Method | Endpoint | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Service and database health |
-| `POST` | `/api/auth/register` | Create account |
-| `POST` | `/api/auth/login` | Sign in with password |
+| `POST` | `/api/auth/register` | Disabled (410); use verified Google sign-in |
+| `POST` | `/api/auth/login` | Disabled (410); use verified Google sign-in |
 | `POST` | `/api/auth/google` | Verify Google ID token and sign in/link account |
 | `POST` | `/api/auth/logout` | Clear session |
 | `GET` | `/api/auth/me` | Current account |
@@ -118,7 +119,7 @@ The automated tests cover study-pack normalization and audio validation. They do
 ## Security notes
 
 - Google ID tokens are verified on the server against `GOOGLE_CLIENT_ID` and accepted only when `email_verified` is true.
-- A matching verified Google email is automatically linked to its existing account, preserving the profile and saved lectures. Because LectNotes registration does not verify email ownership, the old password hash is removed on link so a person who pre-registered the address cannot keep access; linked users sign in with Google.
+- Password registration and login are disabled. Protected routes also reject legacy password-only accounts until the owner signs in with Google using that same verified email; linking preserves the profile and saved lectures, and removes the old password hash.
 - Production cookies use `HttpOnly`, `Secure`, and `SameSite=None` for credentialed cross-site frontend/API requests.
 - All lecture operations are scoped to the signed-in user.
 - Audio files are held temporarily and deleted after processing. Transcripts and study packs are stored in MongoDB.

@@ -32,8 +32,6 @@ export const api = {
     method: 'POST',
     body: JSON.stringify({ credential }),
   }),
-  register: (data) => request('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
-  login: (data) => request('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   listLectures: (page = 1) => request(`/lectures?page=${page}`),
   retryLecture: (id) => request(`/lectures/${id}/retry`, { method: 'POST' }),

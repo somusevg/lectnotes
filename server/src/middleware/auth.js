@@ -31,6 +31,9 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
 
   const user = await User.findById(payload.sub);
   if (!user) throw new HttpError(401, 'Your account could not be found. Please sign in again.', 'USER_NOT_FOUND');
+  if (user.emailVerified !== true) {
+    throw new HttpError(403, 'Verify your email with Google before continuing.', 'EMAIL_VERIFICATION_REQUIRED');
+  }
   req.user = user;
   next();
 });

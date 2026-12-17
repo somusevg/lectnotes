@@ -57,7 +57,7 @@ These two `VITE_` values are public build settings. Never put `MONGODB_URI`, `JW
 
 In Google Cloud Console, create or use an OAuth client with application type **Web application**. Add the exact production frontend origin to **Authorized JavaScript origins** (scheme and host only, no path). Add `http://localhost:5173` only if you use Google Sign-In locally. Set the resulting client ID in both `GOOGLE_CLIENT_ID` (Render) and `VITE_GOOGLE_CLIENT_ID` (Vercel).
 
-This app uses Google's popup credential flow, verifies the ID token on the backend, and does not use an OAuth redirect callback URL. No redirect URI is needed for the current flow. The backend accepts only verified Google email claims. A matching existing account is linked while preserving its profile and saved lectures. Since password signup does not verify email ownership, the old password hash is removed on link; linked users sign in with Google to prevent a pre-registration account takeover.
+This app uses Google's popup credential flow, verifies the ID token on the backend, and does not use an OAuth redirect callback URL. No redirect URI is needed for the current flow. The backend accepts only verified Google email claims. Password signup and password login are disabled, and protected routes reject unverified legacy accounts. A matching existing account can be claimed by signing in to Google with that same verified address; this preserves its profile and saved lectures and removes the old password hash.
 
 Render's session cookie is HTTP-only, Secure, and `SameSite=None` in production so credentialed Vercel-to-Render requests can carry it. CORS allows the configured frontend origins only. If a browser or privacy setting blocks third-party cookies between the default Vercel and Render domains, use custom domains on the same registrable domain (for example, `app.example.com` and `api.example.com`) and update `CLIENT_URL`, `VITE_API_URL`, and Google authorized origins.
 
@@ -65,9 +65,9 @@ Render's session cookie is HTTP-only, Secure, and `SameSite=None` in production 
 
 1. Visit `https://<render-service>.onrender.com/api/health`. It should return HTTP 200 with `"database":"connected"`.
 2. Visit the Vercel URL, refresh `/login`, `/app`, and a lecture URL, and check that static assets load.
-3. Register with email/password, reload, confirm the session persists, then sign out.
-4. Sign in with Google. Test both a new Google account and a verified Google email matching an existing password account; confirm the existing account's profile and saved lectures remain available, and that the linked account signs in with Google.
-5. Submit pasted text and a short permitted audio recording. Confirm each study pack completes and can be reopened after refresh.
+3. Create an account with Google and confirm the email is verified, the session persists after reload, and sign-out clears the session.
+4. Sign in with Google using the verified address from an existing legacy password account; confirm its profile and saved lectures remain available and its password sign-in is retired.
+5. Submit pasted text, upload a short permitted audio file, and record a lecture from the microphone. Pause the microphone recording to start transcription, then confirm each study pack completes and can be reopened after refresh.
 6. Rename and delete a test lecture. Check that a second account cannot access the first account's lecture by ID.
 7. Confirm invalid audio types and oversized files are rejected.
 8. In browser DevTools, confirm API calls target the Render service, credentialed requests work, and no Gemini key or other backend secret appears in client source or assets.

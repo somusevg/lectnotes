@@ -19,18 +19,8 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
-    async login(data) {
-      const result = await api.login(data);
-      setUser(result.user);
-      return result.user;
-    },
     async googleLogin(credential) {
       const result = await api.googleLogin(credential);
-      setUser(result.user);
-      return result.user;
-    },
-    async register(data) {
-      const result = await api.register(data);
       setUser(result.user);
       return result.user;
     },

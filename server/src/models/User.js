@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema({
   },
   googleId: { type: String, unique: true, sparse: true },
   authProvider: { type: String, enum: ['password', 'google'], default: 'password' },
+  emailVerified: { type: Boolean, default: false },
   quotaDay: String,
   quotaCount: { type: Number, default: 0 },
 }, { timestamps: true });

@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 
-// Google caps its button at 400x40, so render it narrower and scale it to match the submit button.
+// Google caps its button at 400x40, so scale it to the available auth panel width.
 export default function GoogleButton(props) {
   const box = useRef(null);
   const [size, setSize] = useState(null);
 
   useEffect(() => {
-    const target = box.current.closest('form').querySelector('button[type="submit"]');
+    const target = box.current.parentElement;
     const measure = () => {
-      const { offsetWidth: width, offsetHeight: height } = target;
-      const scale = Math.max(height / 40, width / 400);
+      const width = target.getBoundingClientRect().width;
+      if (!width) return;
+      const scale = Math.max(1, width / 400);
       setSize({ scale, width: Math.floor(width / scale) });
     };
     measure();

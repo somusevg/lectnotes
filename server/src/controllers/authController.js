@@ -1,4 +1,3 @@
-import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -11,16 +10,6 @@ const googleClient = new OAuth2Client();
 
 const googleSchema = z.object({
   credential: z.string().min(1, 'Google credential is required.'),
-});
-
-const registerSchema = z.object({
-  name: z.string().trim().min(2, 'Name must contain at least 2 characters.').max(60),
-  email: z.email('Enter a valid email address.').transform((value) => value.toLowerCase().trim()),
-  password: z.string().min(8, 'Password must contain at least 8 characters.').max(72),
-});
-const loginSchema = z.object({
-  email: z.email('Enter a valid email address.').transform((value) => value.toLowerCase().trim()),
-  password: z.string().min(1, 'Enter your password.').max(72),
 });
 
 function setSession(user, res) {
@@ -63,13 +52,12 @@ export async function googleLogin(req, res) {
   if (!user) {
     const existing = await User.findOne({ email });
     if (existing) {
-      // Registration does not verify email ownership. Retire the pre-existing
-      // password hash when Google proves control of that address, preventing
-      // someone who pre-registered it from keeping access after the link.
+      // Retire any legacy password hash after Google proves control of the
+      // address, preserving the account's lectures without retaining weak auth.
       if (existing.googleId) {
         throw new HttpError(409, 'This email is already linked to a different Google account.', 'GOOGLE_ACCOUNT_CONFLICT');
       }
-      user = await User.findByIdAndUpdate(existing._id, { $set: { googleId: payload.sub, authProvider: 'google' }, $unset: { passwordHash: 1 } }, { new: true });
+      user = await User.findByIdAndUpdate(existing._id, { $set: { googleId: payload.sub, authProvider: 'google', emailVerified: true }, $unset: { passwordHash: 1 } }, { new: true });
     } else {
       try {
         user = await User.create({
@@ -77,6 +65,7 @@ export async function googleLogin(req, res) {
           email,
           googleId: payload.sub,
           authProvider: 'google',
+          emailVerified: true,
         });
       } catch (error) {
         if (error.code === 11000) {
@@ -88,28 +77,20 @@ export async function googleLogin(req, res) {
   }
 
   if (!user) throw new HttpError(401, 'Google sign-in could not be completed. Please try again.', 'GOOGLE_AUTH_INVALID');
+  if (user.emailVerified !== true) {
+    user.emailVerified = true;
+    await user.save();
+  }
   setSession(user, res);
   res.json({ user: user.toJSON() });
 }
 
-export async function register(req, res) {
-  const data = registerSchema.parse(req.body);
-  const existing = await User.findOne({ email: data.email });
-  if (existing) throw new HttpError(409, 'An account with this email already exists.', 'EMAIL_IN_USE');
-
-  const passwordHash = await bcrypt.hash(data.password, 12);
-  const user = await User.create({ name: data.name, email: data.email, passwordHash });
-  setSession(user, res);
-  res.status(201).json({ user: user.toJSON() });
+export async function register() {
+  throw new HttpError(410, 'Password sign-up is disabled. Continue with Google using an account with a verified email address.', 'EMAIL_VERIFICATION_REQUIRED');
 }
 
-export async function login(req, res) {
-  const data = loginSchema.parse(req.body);
-  const user = await User.findOne({ email: data.email }).select('+passwordHash');
-  const valid = user?.passwordHash ? await bcrypt.compare(data.password, user.passwordHash) : false;
-  if (!valid) throw new HttpError(401, 'Email or password is incorrect.', 'INVALID_CREDENTIALS');
-  setSession(user, res);
-  res.json({ user: user.toJSON() });
+export async function login() {
+  throw new HttpError(410, 'Password sign-in is disabled. Continue with Google using the verified email linked to your account.', 'EMAIL_VERIFICATION_REQUIRED');
 }
 
 export function logout(_req, res) {
