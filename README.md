@@ -1,6 +1,6 @@
-# LectNote
+# LectNotes
 
-LectNote turns lecture audio or pasted notes into a private study pack with a summary, key concepts, flashcards, and a quiz.
+LectNotes turns lecture audio or pasted notes into a private study pack with a summary, key concepts, flashcards, and a quiz.
 
 ## Features
 
@@ -118,7 +118,7 @@ The automated tests cover study-pack normalization and audio validation. They do
 ## Security notes
 
 - Google ID tokens are verified on the server against `GOOGLE_CLIENT_ID` and accepted only when `email_verified` is true.
-- A matching verified Google email is automatically linked to its existing account, preserving the profile and saved lectures. Because LectNote registration does not verify email ownership, the old password hash is removed on link so a person who pre-registered the address cannot keep access; linked users sign in with Google.
+- A matching verified Google email is automatically linked to its existing account, preserving the profile and saved lectures. Because LectNotes registration does not verify email ownership, the old password hash is removed on link so a person who pre-registered the address cannot keep access; linked users sign in with Google.
 - Production cookies use `HttpOnly`, `Secure`, and `SameSite=None` for credentialed cross-site frontend/API requests.
 - All lecture operations are scoped to the signed-in user.
 - Audio files are held temporarily and deleted after processing. Transcripts and study packs are stored in MongoDB.

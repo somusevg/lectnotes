@@ -1,8 +1,8 @@
-# LectNote engineering guide
+# LectNotes engineering guide
 
 ## Product boundaries
 
-LectNote is a classroom lecture summarizer and revision tool. The core journey is: authenticated user → audio or pasted transcript → transcription (audio only) → structured study pack → private saved lecture → summary / flashcards / quiz / transcript.
+LectNotes is a classroom lecture summarizer and revision tool. The core journey is: authenticated user → audio or pasted transcript → transcription (audio only) → structured study pack → private saved lecture → summary / flashcards / quiz / transcript.
 
 ## Architecture decisions
 

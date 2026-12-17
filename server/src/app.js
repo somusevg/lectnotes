@@ -54,7 +54,7 @@ app.get('/api/health', (_req, res) => {
   const database = databaseStatus();
   res.status(database === 'connected' ? 200 : 503).json({
     status: database === 'connected' ? 'ok' : 'degraded',
-    service: 'lectnote-api',
+    service: 'lectnotes-api',
     database,
     timestamp: new Date().toISOString(),
   });

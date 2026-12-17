@@ -14,7 +14,7 @@ async function start() {
   }
 
   const server = app.listen(env.port, '0.0.0.0', () => {
-    console.log(`[server] LectNote listening on 0.0.0.0:${env.port} (${env.nodeEnv})`);
+    console.log(`[server] LectNotes listening on 0.0.0.0:${env.port} (${env.nodeEnv})`);
   });
 
   const shutdown = (signal) => {

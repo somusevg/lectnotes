@@ -53,7 +53,7 @@ export function AuthPage({ mode = 'login' }) {
 
   return (
     <div className="auth-page">
-      <title>{isRegister ? 'Create your workspace' : 'Welcome back'} — LectNote</title><meta name="robots" content="noindex, nofollow" />
+      <title>{isRegister ? 'Create your workspace' : 'Welcome back'} — LectNotes</title><meta name="robots" content="noindex, nofollow" />
       <div className="auth-left">
         <header className="auth-header"><Brand /><Link to="/" className="back-home"><ArrowLeft size={15} /> Back to home</Link></header>
         <div className="auth-content">
@@ -65,7 +65,7 @@ export function AuthPage({ mode = 'login' }) {
             <label className="field-label">Email address<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
             <label className="field-label">Password<input type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? 'At least 8 characters' : 'Your password'} minLength={isRegister ? 8 : 1} maxLength={72} required /></label>
             {error && <div className="form-error" role="alert">{error}</div>}
-            <button className="button button-dark auth-submit" type="submit" disabled={submitting}>{submitting ? <><Spinner /> Please wait…</> : <>{isRegister ? 'Create your workspace' : 'Sign in to LectNote'} <ArrowRight size={16} /></>}</button>
+            <button className="button button-dark auth-submit" type="submit" disabled={submitting}>{submitting ? <><Spinner /> Please wait…</> : <>{isRegister ? 'Create your workspace' : 'Sign in to LectNotes'} <ArrowRight size={16} /></>}</button>
             {googleClientConfigured && <div className="auth-divider">or</div>}
             {googleClientConfigured && <GoogleButton
               onSuccess={handleGoogleSuccess}
@@ -74,11 +74,11 @@ export function AuthPage({ mode = 'login' }) {
               shape="rectangular"
               theme="outline"
             />}
-            <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to LectNote?'} <Link to={isRegister ? '/login' : '/register'}>{isRegister ? 'Log in' : 'Create an account'}</Link></p>
+            <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to LectNotes?'} <Link to={isRegister ? '/login' : '/register'}>{isRegister ? 'Log in' : 'Create an account'}</Link></p>
           </form>
-          <p className="auth-legal">By continuing, you agree to use LectNote responsibly and only upload recordings you have permission to process.</p>
+          <p className="auth-legal">By continuing, you agree to use LectNotes responsibly and only upload recordings you have permission to process.</p>
         </div>
-        <footer className="auth-footer"><span>© {new Date().getFullYear()} LECTNOTE</span><span>MADE FOR BETTER RECALL</span></footer>
+        <footer className="auth-footer"><span>© {new Date().getFullYear()} LECTNOTES</span><span>MADE FOR BETTER RECALL</span></footer>
       </div>
       <aside className="auth-right">
         <div className="auth-art-grid" />

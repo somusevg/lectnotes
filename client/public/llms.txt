@@ -1,6 +1,6 @@
-# LectNote
+# LectNotes
 
-> LectNote is a web app that turns lecture audio or pasted transcripts into summaries, key terms, flashcards and practice quizzes.
+> LectNotes is a web app that turns lecture audio or pasted transcripts into summaries, key terms, flashcards and practice quizzes.
 
 ## FAQ
 

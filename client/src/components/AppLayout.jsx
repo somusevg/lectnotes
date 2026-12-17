@@ -61,7 +61,7 @@ export function AppLayout({ children }) {
       <main className="app-main">
         <header className="mobile-app-header"><Brand /><button className="mobile-logout" onClick={handleLogout}><LogOut size={17} /> Sign out</button></header>
         <div className="app-content">{children}</div>
-        <footer className="app-footer"><span>LECTNOTE / YOUR PERSONAL STUDY WORKSPACE</span><a href="mailto:hello@lectnote.app"><CircleHelp size={13} /> Need help?</a></footer>
+        <footer className="app-footer"><span>LECTNOTES / YOUR PERSONAL STUDY WORKSPACE</span><a href="mailto:hello@lectnote.app"><CircleHelp size={13} /> Need help?</a></footer>
       </main>
     </div>
   );

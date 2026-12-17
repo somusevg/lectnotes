@@ -1,6 +1,6 @@
 {
-  "name": "LectNote — AI Lecture Notes",
-  "short_name": "LectNote",
+  "name": "LectNotes — AI Lecture Notes",
+  "short_name": "LectNotes",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5f4f0",

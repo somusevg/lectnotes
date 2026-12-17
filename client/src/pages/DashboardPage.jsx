@@ -115,7 +115,7 @@ export function DashboardPage() {
 
   return (
     <AppLayout>
-      <title>Workspace — LectNote</title><meta name="robots" content="noindex, nofollow" />
+      <title>Workspace — LectNotes</title><meta name="robots" content="noindex, nofollow" />
       <div className="dashboard-topline"><span>YOUR WORKSPACE / OVERVIEW</span><span className="system-status"><span /> AI STUDY TOOLS READY</span></div>
       <section className="dashboard-heading">
         <div><div className="eyebrow">A FRESH PAGE</div><h1>Good learning<br /><em>starts here.</em></h1><p>Bring a lecture. We’ll help you turn it into something worth remembering.</p></div>
@@ -171,7 +171,7 @@ export function DashboardPage() {
         )}
         {hasMore && <button className="button button-outline" onClick={() => setPage((n) => n + 1)}>Load more</button>}
       </section>
-      <div className="dashboard-endnote"><span>KEEP GOING / EVERY LECTURE IS A NEW START</span><span>LECTNOTE <span className="tiny-period">●</span></span></div>
+      <div className="dashboard-endnote"><span>KEEP GOING / EVERY LECTURE IS A NEW START</span><span>LECTNOTES <span className="tiny-period">●</span></span></div>
     </AppLayout>
   );
 }

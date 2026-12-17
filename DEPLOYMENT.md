@@ -10,7 +10,7 @@ The React/Vite client is deployed as a static Vercel site. The Express API runs 
    - Start command: `npm start`
    - Health check: `/api/health`
    - Runtime: Node.js 22, selected by `.nvmrc` and the package engine range.
-3. Provide the prompted values. Use a dedicated MongoDB database user with access only to the LectNote database. Render generates `JWT_SECRET` automatically.
+3. Provide the prompted values. Use a dedicated MongoDB database user with access only to the LectNotes database. Render generates `JWT_SECRET` automatically.
 4. Add MongoDB Atlas Network Access entries for the outbound IP ranges shown for the Render service's region. Keep the database user password unique and least-privileged.
 5. Deploy and copy the service's exact `https://…onrender.com` origin from Render. Do not include `/api` or a trailing slash.
 

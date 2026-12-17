@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Brand } from '../components/Brand';
 import { useAuth } from '../context/AuthContext';
 
-const structuredData = '{"@context":"https://schema.org","@type":"WebApplication","name":"LectNote","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"Turn classroom audio and lecture transcripts into summaries, flashcards and practice quizzes."}';
+const structuredData = '{"@context":"https://schema.org","@type":"WebApplication","name":"LectNotes","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"Turn classroom audio and lecture transcripts into summaries, flashcards and practice quizzes."}';
 
 const features = [
   { number: '01', icon: AudioLines, title: 'Hear the whole picture', description: 'Transcribe classroom recordings into readable notes, with multilingual speech recognition.' },
@@ -17,9 +17,9 @@ export function LandingPage() {
   return (
     <div className="landing-page">
       
-        <title>LectNote — Make every lecture count</title>
-        <meta name="description" content="Turn classroom audio and lecture transcripts into clear summaries, revision flashcards and practice quizzes with LectNote." />
-        <meta property="og:title" content="LectNote — Make every lecture count" />
+        <title>LectNotes — Make every lecture count</title>
+        <meta name="description" content="Turn classroom audio and lecture transcripts into clear summaries, revision flashcards and practice quizzes with LectNotes." />
+        <meta property="og:title" content="LectNotes — Make every lecture count" />
         <meta property="og:description" content="Your lecture, organised into notes you can actually revise." />
         <meta property="og:url" content={window.location.origin + '/'} />
         <link rel="canonical" href={window.location.origin + '/'} />
@@ -94,7 +94,7 @@ export function LandingPage() {
 
         <section className="cta-section"><div className="cta-orbit" /><div className="eyebrow eyebrow-light">YOUR NEXT LECTURE, SORTED</div><h2>Make time for<br /><em>the actual learning.</em></h2><p>Bring one lecture. Leave with a better way to remember it.</p><Link to={startLink} className="button button-paper">Create your free workspace <ArrowRight size={16} /></Link><span className="cta-footnote">NO CREDIT CARD REQUIRED TO GET STARTED</span></section>
       </main>
-      <footer className="site-footer"><Brand /><span>© {new Date().getFullYear()} LECTNOTE. BUILT FOR BETTER RECALL.</span><a href="mailto:hello@lectnote.app">Say hello <ArrowUpRightIcon /></a></footer>
+      <footer className="site-footer"><Brand /><span>© {new Date().getFullYear()} LECTNOTES. BUILT FOR BETTER RECALL.</span><a href="mailto:hello@lectnote.app">Say hello <ArrowUpRightIcon /></a></footer>
     </div>
   );
 }
