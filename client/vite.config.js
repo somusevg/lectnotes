@@ -4,6 +4,21 @@ import react from '@vitejs/plugin-react';
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const site = process.env.SITE_URL || (host ? `https://${host}` : 'http://localhost:5173');
 
+if (process.env.VERCEL === '1') {
+  for (const name of ['VITE_API_URL', 'VITE_GOOGLE_CLIENT_ID']) {
+    if (!process.env[name]) throw new Error(`${name} must be configured in Vercel before building for production.`);
+  }
+  let apiOrigin;
+  try {
+    apiOrigin = new URL(process.env.VITE_API_URL).origin;
+  } catch {
+    throw new Error('VITE_API_URL must be the HTTPS origin of the Render service.');
+  }
+  if (!apiOrigin.startsWith('https://') || apiOrigin !== process.env.VITE_API_URL.replace(/\/+$/, '')) {
+    throw new Error('VITE_API_URL must be an HTTPS origin without a path.');
+  }
+}
+
 const seo = {
   name: 'seo',
   transformIndexHtml: (html) => html.replaceAll('__SITE__', site),

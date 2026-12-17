@@ -8,7 +8,9 @@ export const SESSION_COOKIE = 'lectnote_session';
 export const sessionCookieOptions = {
   httpOnly: true,
   secure: env.nodeEnv === 'production',
-  sameSite: 'lax',
+  // The Vercel frontend and Render API have different sites. Cross-site fetches
+  // need SameSite=None; Secure, while local development remains same-site.
+  sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
   path: '/',
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };

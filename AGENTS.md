@@ -9,7 +9,7 @@ LectNote is a classroom lecture summarizer and revision tool. The core journey i
 - Keep this a pure MERN application. Do not add a Python service.
 - `client/` is a React + Vite application. `server/` is an Express + Mongoose API.
 - Production is a single Render web service: Express serves `client/dist` and `/api/*`.
-- xAI credentials and requests are backend-only. Never add secrets to Vite variables or browser code.
+- Gemini API credentials and requests are backend-only. Never add secrets to Vite variables or browser code.
 - MongoDB is the source of truth for accounts and lecture materials. Audio buffers are transient and are not persisted.
 - All lecture reads, updates and deletes must include the authenticated `user` filter.
 - Never log full transcripts, passwords, session tokens, API keys, or raw audio.
@@ -29,7 +29,7 @@ LectNote is a classroom lecture summarizer and revision tool. The core journey i
 2. `npm run build`
 3. Verify authentication cookies in development and production.
 4. Verify upload file-size and MIME/extension rejections.
-5. Verify one successful audio and one pasted-text workflow with a live xAI key.
+5. Verify one successful audio and one pasted-text workflow with a live Gemini key.
 6. Verify user A cannot retrieve user B's lecture by guessing an ID.
 7. Verify `/api/health`, static asset serving, `robots.txt`, `sitemap.xml`, and `llms.txt` on the deployed host.
 

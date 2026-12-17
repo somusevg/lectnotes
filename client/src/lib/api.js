@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 async function request(path, options = {}) {
   const isFormData = options.body instanceof FormData;
@@ -43,15 +43,3 @@ export const api = {
   renameLecture: (id, title) => request(`/lectures/${id}`, { method: 'PATCH', body: JSON.stringify({ title }) }),
   deleteLecture: (id) => request(`/lectures/${id}`, { method: 'DELETE' }),
 };
-
-// Vercel's proxy is unsuitable for big uploads, so audio goes straight to the backend.
-const UPLOAD_URL = import.meta.env.VITE_UPLOAD_URL;
-if (UPLOAD_URL) {
-  api.processAudio = async (body) => {
-    const { token } = await request('/auth/upload-token');
-    const response = await fetch(`${UPLOAD_URL.replace(/\/$/, '')}/api/lectures/process`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error?.message || 'Upload failed.');
-    return data;
-  };
-}

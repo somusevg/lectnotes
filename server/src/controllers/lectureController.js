@@ -69,7 +69,7 @@ async function runJob(lecture, userId, audio) {
     await lecture.save();
   } catch (error) {
     console.error('[job]', lecture.id, error.message);
-    await Lecture.updateOne({ _id: lecture._id }, { status: 'failed', error: error.status ? error.message : 'Processing failed. Please retry.' });
+    await Lecture.updateOne({ _id: lecture._id, user: userId }, { status: 'failed', error: error.status ? error.message : 'Processing failed. Please retry.' });
   } finally {
     active.delete(userId);
     if (audio) await rm(audio.path, { force: true });

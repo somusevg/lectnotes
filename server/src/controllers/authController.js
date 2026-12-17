@@ -31,6 +31,10 @@ function setSession(user, res) {
   res.cookie(SESSION_COOKIE, token, sessionCookieOptions);
 }
 
+function googleDisplayName(value, email) {
+  return String(value || email.split('@')[0]).trim().slice(0, 60).trim() || 'Google user';
+}
+
 export async function googleLogin(req, res) {
   if (!env.googleClientId) {
     throw new HttpError(503, 'Google sign-in is not configured.', 'GOOGLE_AUTH_NOT_CONFIGURED');
@@ -59,16 +63,17 @@ export async function googleLogin(req, res) {
   if (!user) {
     const existing = await User.findOne({ email });
     if (existing) {
-      // Link only when Google is authoritative for the address. Signup emails are unverified,
-      // so the old password is removed to stop anyone who pre-registered this email.
-      if (existing.googleId || !(email.endsWith('@gmail.com') || payload.hd)) {
-        throw new HttpError(409, 'An account already exists with this email. Please sign in using your password.', 'ACCOUNT_EXISTS_PASSWORD_LOGIN');
+      // Registration does not verify email ownership. Retire the pre-existing
+      // password hash when Google proves control of that address, preventing
+      // someone who pre-registered it from keeping access after the link.
+      if (existing.googleId) {
+        throw new HttpError(409, 'This email is already linked to a different Google account.', 'GOOGLE_ACCOUNT_CONFLICT');
       }
       user = await User.findByIdAndUpdate(existing._id, { $set: { googleId: payload.sub, authProvider: 'google' }, $unset: { passwordHash: 1 } }, { new: true });
     } else {
       try {
         user = await User.create({
-          name: payload.name || email.split('@')[0],
+          name: googleDisplayName(payload.name, email),
           email,
           googleId: payload.sub,
           authProvider: 'google',
@@ -82,6 +87,7 @@ export async function googleLogin(req, res) {
     }
   }
 
+  if (!user) throw new HttpError(401, 'Google sign-in could not be completed. Please try again.', 'GOOGLE_AUTH_INVALID');
   setSession(user, res);
   res.json({ user: user.toJSON() });
 }
@@ -113,8 +119,4 @@ export function logout(_req, res) {
 
 export function me(req, res) {
   res.json({ user: req.user.toJSON() });
-}
-
-export function uploadToken(req, res) {
-  res.json({ token: jwt.sign({ sub: req.user.id }, env.jwtSecret, { expiresIn: '10m' }) });
 }

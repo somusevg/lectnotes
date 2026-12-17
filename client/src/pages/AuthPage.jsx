@@ -6,6 +6,8 @@ import { Brand } from '../components/Brand';
 import { useAuth } from '../context/AuthContext';
 import { Spinner } from '../components/Spinner';
 
+const googleClientConfigured = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+
 export function AuthPage({ mode = 'login' }) {
   const isRegister = mode === 'register';
   const [name, setName] = useState('');
@@ -64,14 +66,14 @@ export function AuthPage({ mode = 'login' }) {
             <label className="field-label">Password<input type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? 'At least 8 characters' : 'Your password'} minLength={isRegister ? 8 : 1} maxLength={72} required /></label>
             {error && <div className="form-error" role="alert">{error}</div>}
             <button className="button button-dark auth-submit" type="submit" disabled={submitting}>{submitting ? <><Spinner /> Please wait…</> : <>{isRegister ? 'Create your workspace' : 'Sign in to LectNote'} <ArrowRight size={16} /></>}</button>
-            <div className="auth-divider">or</div>
-            <GoogleButton
+            {googleClientConfigured && <div className="auth-divider">or</div>}
+            {googleClientConfigured && <GoogleButton
               onSuccess={handleGoogleSuccess}
               onError={() => setError('Google sign-in failed. Please try again.')}
               text={isRegister ? 'signup_with' : 'signin_with'}
               shape="rectangular"
               theme="outline"
-            />
+            />}
             <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to LectNote?'} <Link to={isRegister ? '/login' : '/register'}>{isRegister ? 'Log in' : 'Create an account'}</Link></p>
           </form>
           <p className="auth-legal">By continuing, you agree to use LectNote responsibly and only upload recordings you have permission to process.</p>

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { googleLogin, login, logout, me, register, uploadToken } from '../controllers/authController.js';
+import { googleLogin, login, logout, me, register } from '../controllers/authController.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireDatabase } from '../middleware/requireDatabase.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -20,7 +20,6 @@ router.post('/google', authLimiter, asyncHandler(googleLogin));
 router.post('/register', authLimiter, asyncHandler(register));
 router.post('/login', authLimiter, asyncHandler(login));
 router.post('/logout', asyncHandler(logout));
-router.get('/upload-token', requireAuth, uploadToken);
 router.get('/me', requireAuth, asyncHandler(me));
 
 export default router;

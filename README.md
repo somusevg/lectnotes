@@ -1,63 +1,39 @@
-> **AI provider: Google Gemini.** Set `GEMINI_API_KEY` (optional `GEMINI_MODEL`). xAI references below are outdated.
+# LectNote
 
-# LectNote — AI Classroom Lecture Summarizer
+LectNote turns lecture audio or pasted notes into a private study pack with a summary, key concepts, flashcards, and a quiz.
 
-LectNote turns a classroom recording or pasted transcript into a private, reusable study pack: a concise summary, key points, important terms, active-recall flashcards and multiple-choice questions.
+## Features
 
-## What it does
+- Email/password accounts and Google Sign-In.
+- Audio transcription and transcript-based study packs through the Gemini API.
+- Saved, private lectures with transcript, rename, retry, and delete flows.
+- English, Hindi, Marathi, and automatic language options.
+- Zod request validation, HTTP-only JWT sessions, rate limits, Helmet headers, upload validation, and per-user lecture access.
 
-- **Audio to transcript:** sends audio from the Node backend to xAI Speech-to-Text (`grok-voice-transcribe-2.0`).
-- **Transcript to study pack:** uses the xAI Responses API with Grok to create structured JSON for summaries, definitions, flashcards and MCQs.
-- **Language options:** automatic detection, English and Hindi hints; Marathi is sent in auto-detect mode because it is not listed in xAI's currently documented STT language table. Marathi study-pack output can still be requested, but transcription quality should be checked against a sample recording.
-- **Text-only workflow:** paste an existing transcript or notes when you do not want to upload audio.
-- **Private library:** create an account, save lectures, revisit them, rename them and delete them.
-- **Study view:** switch between summary, key concepts, flashcards, quiz and transcript.
-- **Security:** password hashing, HTTP-only cookies, JWT sessions, request validation, upload checks, rate limiting, Helmet headers and per-user data ownership.
-- **Search and accessibility basics:** page titles/descriptions, Open Graph metadata, sitemap, robots file, `llms.txt`, semantic labels, keyboard-operable controls and responsive layouts.
+## Architecture
 
-> Audio is held in memory during processing and is not saved by this application. The transcript and generated study pack are stored in MongoDB. Audio and transcript content are sent to xAI for the requested AI processing. Upload only material you are allowed to share with that provider.
-
-## Stack
-
-| Layer | Technology |
+| Part | Technology |
 |---|---|
-| Frontend | React 19, Vite, React Router, plain CSS, Lucide icons; native React 19 document metadata |
-| Backend | Node.js 20+, Express 5, Mongoose, Zod |
+| Client | React 19, Vite, React Router |
+| API | Node.js 22, Express 5, Mongoose |
 | Database | MongoDB / MongoDB Atlas |
-| AI | xAI REST API: Speech-to-Text and Grok Responses API |
-| Hosting layout | One Render web service: Express serves the built React app and `/api/*` |
+| AI | Gemini API (server-side only) |
+| Hosting | Vercel static frontend, Render web service |
 
-This is a **pure MERN application**. There is no Python or separate model microservice.
+The browser sends all API requests and audio uploads directly to Render. `VITE_API_URL` is the public API origin. The Gemini API key, MongoDB URI, and JWT secret are only read by the server.
 
-## Requirements
+## Local development
 
-- Node.js 22.12 or newer within the Node 22 major line (the repository pins the Node 22 engine range)
-- npm 10 or newer
-- MongoDB connection string (Atlas is easiest for deployment)
-- A fresh xAI API key from the xAI console
+Requirements: Node.js 22.12 or later within Node 22, and npm.
 
-## React 19 metadata compatibility
-
-The frontend uses React 19 native `<title>`, `<meta>` and `<link>` support for route-level document metadata. It intentionally does not depend on `react-helmet-async`, whose published peer dependency range excludes React 19 and caused npm `ERESOLVE` errors.
-
-## Official xAI API references
-
-- [Speech-to-Text API](https://docs.grok.com/developers/model-capabilities/audio/speech-to-text)
-- [Responses API](https://docs.grok.com/developers/rest-api-reference/inference/responses)
-- [Structured outputs](https://docs.grok.com/developers/model-capabilities/text/structured-outputs)
-
-The application uses the Responses API with JSON mode and sends `store: false` for study-pack generation. Audio transcription uses the multipart `/v1/stt` endpoint; xAI requires the file part to be the final multipart field, which the backend preserves.
-
-## Run locally
-
-1. Copy `.env.example` to `server/.env` (or create a repository-root `.env`). Fill in `MONGODB_URI`, `JWT_SECRET` and `XAI_API_KEY`. The backend loads both locations; prefer `server/.env` for local server-only secrets.
+1. Copy `.env.example` to `server/.env` and set `MONGODB_URI`, `JWT_SECRET`, and `GEMINI_API_KEY`. Add `GOOGLE_CLIENT_ID` if you want to use Google Sign-In locally.
 2. Install dependencies from the repository root:
 
    ```bash
-   npm install
+   npm ci
    ```
 
-3. Start Express and Vite together:
+3. Start the API and Vite client together:
 
    ```bash
    npm run dev
@@ -65,116 +41,89 @@ The application uses the Responses API with JSON mode and sends `store: false` f
 
 4. Open `http://localhost:5173`.
 
-Vite proxies `/api` requests to `http://localhost:5051` during development. MongoDB must be reachable by the server.
+The Vite development server proxies `/api` to `http://127.0.0.1:5051`. To enable local Google Sign-In, set `VITE_GOOGLE_CLIENT_ID` in `client/.env.local` to the same web client ID as `GOOGLE_CLIENT_ID`, and add `http://localhost:5173` to the OAuth client's authorized JavaScript origins.
 
 ## Environment variables
 
+### Render (backend)
+
 | Variable | Required | Purpose |
 |---|---:|---|
-| `MONGODB_URI` | Yes | MongoDB connection URI |
-| `JWT_SECRET` | Yes | At least 32 random characters; signs session tokens |
-| `XAI_API_KEY` | For AI | xAI API key; read only by the Node backend |
-| `XAI_CHAT_MODEL` | No | Defaults to `grok-4.7`; can be changed to a model enabled for your xAI account |
-| `XAI_TRANSCRIPTION_MODEL` | No | Defaults to `grok-voice-transcribe-2.0` |
-| `MAX_AUDIO_MB` | No | Application upload cap; defaults to 200 MB and can be lowered to 1 MB |
-| `XAI_VAD_THRESHOLD` | No | Voice-activity threshold used only when the upload checkbox is enabled; defaults to `0.2` |
-| `PORT` | No | Defaults to `5000`; use `5051` locally |
-| `NODE_ENV` | No | Use `production` on the hosted service |
-| `CLIENT_URL` | No | Frontend origin for development/split hosting |
-| `CORS_ORIGINS` | No | Comma-separated additional allowed browser origins |
+| `NODE_ENV` | Yes | Set to `production`. |
+| `PORT` | Render-managed | Port the API listens on. |
+| `MONGODB_URI` | Yes | MongoDB connection string. |
+| `JWT_SECRET` | Yes | Session signing secret, 32 or more characters. |
+| `GEMINI_API_KEY` | Yes | Private Gemini API key. |
+| `GEMINI_MODEL` | No | Defaults to `gemini-3.5-flash-lite`. |
+| `GOOGLE_CLIENT_ID` | Yes | Google Web application client ID for server ID-token verification. |
+| `CLIENT_URL` | Yes | Exact HTTPS origin of the production frontend. |
+| `CORS_ORIGINS` | No | Comma-separated additional HTTPS frontend origins. |
+| `MAX_AUDIO_MB` | No | Upload size cap; defaults to `200`. |
+| `DAILY_QUOTA` | No | Lecture jobs per user per UTC day; defaults to `10`. |
 
-**Never use a `VITE_` variable for secrets.** Vite variables are bundled into browser code. The xAI key must only exist in the server environment.
+### Vercel (frontend)
 
-## Deploy to Render + MongoDB Atlas
+| Variable | Required | Purpose |
+|---|---:|---|
+| `VITE_API_URL` | Yes | Exact Render service origin, without `/api`. |
+| `VITE_GOOGLE_CLIENT_ID` | Yes | Same public Google Web application client ID used on Render. |
 
-This repo contains `render.yaml` for a single-service deployment.
+Vite exposes `VITE_` values in browser assets. Use them only for public settings such as the API URL and Google client ID. Never put backend credentials in Vercel.
 
-1. Create a MongoDB Atlas cluster and database user with access only to the LectNote database. Configure Atlas Network Access so the Render service can connect. For a quick first deployment, Atlas can allow `0.0.0.0/0`; tighten this where your hosting and network configuration permit.
-2. Create a **new** xAI API key. Revoke any key previously pasted into chat, a public issue, source code or a repository. Keep the replacement secret.
-3. Push this project to a GitHub repository you control.
-4. In Render, choose **New → Blueprint**, connect the repository and review the `render.yaml` blueprint.
-5. Add `MONGODB_URI` and the fresh `XAI_API_KEY` in the Render environment settings. The blueprint generates `JWT_SECRET`; confirm it is present and not manually replaced with a short value.
-6. Deploy. Render runs `npm install && npm run build`, then `npm start`.
-7. Open `https://<your-service>.onrender.com/api/health`. It should return HTTP 200 and `database: "connected"` once MongoDB is ready.
-8. Register a test account. First test pasted text, then a short permitted audio recording. Confirm the resulting lecture can be reopened after refresh.
+## Deployment
 
-### Render manual configuration
+Follow [DEPLOYMENT.md](DEPLOYMENT.md) for the exact Render Blueprint, Vercel project settings, Google OAuth origins, environment variables, and production checklist.
 
-When configuring the service manually, use:
+The repository's Render commands are:
 
-- Runtime: **Node**
-- Build command: `npm install && npm run build`
-- Start command: `npm start`
-- Health check: `/api/health`
-- Environment: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `XAI_API_KEY`
-- Optional model and upload settings: `XAI_CHAT_MODEL`, `XAI_TRANSCRIPTION_MODEL`, `MAX_AUDIO_MB`, `XAI_VAD_THRESHOLD`
+```bash
+npm ci && npm run build
+npm start
+```
 
-The server binds to `0.0.0.0` and serves `client/dist` after the Vite production build.
+Vercel builds the client from the monorepo root:
+
+```bash
+npm run build -w client
+```
 
 ## API overview
 
-Private lecture endpoints require the HTTP-only session cookie set by the authentication routes.
+Private lecture routes require the `lectnote_session` HTTP-only cookie.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Service and database health |
 | `POST` | `/api/auth/register` | Create account |
-| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/login` | Sign in with password |
+| `POST` | `/api/auth/google` | Verify Google ID token and sign in/link account |
 | `POST` | `/api/auth/logout` | Clear session |
 | `GET` | `/api/auth/me` | Current account |
-| `POST` | `/api/lectures/process` | Upload audio, transcribe, generate study pack and save |
-| `POST` | `/api/lectures/from-text` | Generate study pack from pasted transcript |
-| `GET` | `/api/lectures` | List the current user's lectures |
-| `GET` | `/api/lectures/:id` | Read one lecture |
+| `POST` | `/api/lectures/process` | Upload audio, transcribe, and create a study pack |
+| `POST` | `/api/lectures/from-text` | Create a study pack from pasted notes |
+| `GET` | `/api/lectures` | List the signed-in user's lectures |
+| `GET` | `/api/lectures/:id` | Read one of the user's lectures |
 | `PATCH` | `/api/lectures/:id` | Rename a lecture |
 | `DELETE` | `/api/lectures/:id` | Delete a lecture |
 
-## Audio handling and language notes
-
-- xAI's current Speech-to-Text reference documents `grok-voice-transcribe-2.0`, automatic language detection, English and Hindi among its explicitly listed languages, and a provider maximum file size of 500 MB. The application cap is intentionally 50 MB to limit memory use on a small web instance, even though the provider accepts larger files. `MAX_AUDIO_MB` can be lowered from 50 MB to 1 MB; the browser interface is capped at 50 MB.
-- Accepted containers include WAV, MP3, OGG, Opus, FLAC, AAC, MP4, M4A, MKV, WebM, AVI and MOV. The provider detects supported container formats automatically.
-- Marathi selection does not send an unsupported language hint; the STT service is asked to auto-detect. Marathi is not present in the currently listed language table, so verify those transcripts carefully. Pasted Marathi text can be processed directly, and the text-generation instruction asks for Marathi output.
-- The “Skip non-speech background noise” option uses xAI's voice-activity gate (`vad_threshold`). This is not acoustic denoising and may also skip quiet speech. Leave it off when speech is quiet or distant.
-- Upload processing is synchronous with a bounded timeout. Very long lectures may exceed web request time limits; split long recordings into parts. A future scale-up could add a job queue and object storage.
-
-## Quality checks
+## Checks
 
 ```bash
 npm test
 npm run build
 ```
 
-The backend unit tests cover upload validation, study-pack normalization, quiz normalization and JSON parsing. These tests do not make network calls. Before release, also run the live smoke-test list below with your own xAI key and MongoDB database.
+The automated tests cover study-pack normalization and audio validation. They do not contact MongoDB, Gemini, Google, Render, or Vercel. Verify the real production sign-in, cookie, database, text, and audio flows after configuring the environment variables.
 
-### Release smoke tests
+## Security notes
 
-- `/api/health` returns HTTP 200 and `database: connected`.
-- Register, sign in, refresh the page, and sign out.
-- Paste a lecture transcript and verify summary, key terms, flashcards and quiz.
-- Upload a short permitted audio clip and inspect the transcript for recognition errors.
-- Reopen a saved lecture after refresh; rename it and delete a test lecture.
-- Confirm another account cannot read the first account's lecture.
-- Reject unsupported files and files over the configured size cap.
-- Confirm the xAI key is absent from browser DevTools, source maps and built assets.
-- Check the public landing page, metadata, `robots.txt`, `sitemap.xml` and `llms.txt`.
-
-## Security and operations
-
-- Passwords are hashed with bcrypt.
-- Session JWTs are held in `HttpOnly`, `SameSite=Lax` cookies; cookies are `Secure` in production.
-- Lecture reads, renames and deletes are scoped to the authenticated user.
-- AI secrets stay on the server. Provider error responses are reduced to actionable messages.
-- Helmet, rate limiting, Zod validation, file extension/MIME checks and upload limits are enabled.
-- Set a unique `JWT_SECRET`, rotate exposed keys immediately, and avoid logging transcripts or credentials.
-
-## Known limitations
-
-- xAI model availability, pricing, quotas, supported languages and endpoint behavior are controlled by the xAI account and may change. Confirm your account's model access before a production rollout.
-- The app relies on model-generated study material. Review definitions and answers before using them as authoritative exam notes.
-- A successful source build and unit-test run do not prove your live xAI key, MongoDB network rules or Render deployment are correct.
-- Free hosting plans may sleep while idle; the first request after inactivity may be slow.
-- This project is a production-oriented starter, not a guarantee of 100% uptime or AI accuracy.
+- Google ID tokens are verified on the server against `GOOGLE_CLIENT_ID` and accepted only when `email_verified` is true.
+- A matching verified Google email is automatically linked to its existing account, preserving the profile and saved lectures. Because LectNote registration does not verify email ownership, the old password hash is removed on link so a person who pre-registered the address cannot keep access; linked users sign in with Google.
+- Production cookies use `HttpOnly`, `Secure`, and `SameSite=None` for credentialed cross-site frontend/API requests.
+- All lecture operations are scoped to the signed-in user.
+- Audio files are held temporarily and deleted after processing. Transcripts and study packs are stored in MongoDB.
+- Audio and transcripts are sent to Gemini for the requested processing. Upload only recordings you have permission to share with that provider.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. See [LICENSE](LICENSE).
