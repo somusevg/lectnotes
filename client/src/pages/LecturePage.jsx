@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, ChevronLeft, ChevronRight, Clipboard, Copy, FileAudio2, FileText, Lightbulb, RotateCcw, Sparkles, Trash2, Volume2 } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AppLayout } from '../components/AppLayout';
+import { Spinner } from '../components/Spinner';
+import { api } from '../lib/api';
+
+const tabs = [
+  { id: 'summary', label: 'Summary', icon: Sparkles },
+  { id: 'flashcards', label: 'Flashcards', icon: BookOpenCheck },
+  { id: 'quiz', label: 'Practice quiz', icon: Check },
+  { id: 'transcript', label: 'Transcript', icon: FileText },
+];
+
+export function LecturePage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [lecture, setLecture] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState('summary');
+  const [cardIndex, setCardIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
+    setLecture(null);
+    api.getLecture(id)
+      .then(({ lecture: data }) => active && setLecture(data))
+      .catch((loadError) => active && setError(loadError.message))
+      .finally(() => active && setLoading(false));
+    return () => { active = false; };
+  }, [id]);
+
+  useEffect(() => {
+    if (lecture?.status !== 'processing') return undefined;
+    const timer = setTimeout(() => api.getLecture(id).then((r) => setLecture(r.lecture)).catch(() => setLecture((l) => ({ ...l }))), 6000);
+    return () => clearTimeout(timer);
+  }, [lecture, id]);
+
+  async function handleRetry() {
+    try { setLecture((await api.retryLecture(id)).lecture); } catch (e) { setActionMessage(e.message); }
+  }
+
+  async function handleRename() {
+    const nextTitle = window.prompt('Rename this lecture', lecture.title);
+    if (!nextTitle?.trim() || nextTitle.trim() === lecture.title) return;
+    try {
+      const result = await api.renameLecture(id, nextTitle.trim());
+      setLecture(result.lecture);
+      setActionMessage('Lecture renamed.');
+    } catch (renameError) {
+      setActionMessage(renameError.message);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm('Delete this lecture and its generated study material? This cannot be undone.')) return;
+    try {
+      await api.deleteLecture(id);
+      navigate('/app', { replace: true });
+    } catch (deleteError) {
+      setActionMessage(deleteError.message);
+    }
+  }
+
+  async function copyTranscript() {
+    try {
+      await navigator.clipboard.writeText(lecture.transcript || '');
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setActionMessage('Clipboard access was blocked by your browser.');
+    }
+  }
+
+  function changeCard(direction) {
+    const cards = lecture?.flashcards || [];
+    setCardIndex((current) => (current + direction + cards.length) % cards.length);
+    setRevealed(false);
+  }
+
+  function answerQuiz(index) {
+    if (selectedAnswer !== null) return;
+    setSelectedAnswer(index);
+    if (index === lecture.quiz[quizIndex].answerIndex) setQuizScore((score) => score + 1);
+  }
+
+  function nextQuiz() {
+    if (quizIndex + 1 >= lecture.quiz.length) setQuizFinished(true);
+    else {
+      setQuizIndex((current) => current + 1);
+      setSelectedAnswer(null);
+    }
+  }
+
+  function resetQuiz() {
+    setQuizIndex(0);
+    setSelectedAnswer(null);
+    setQuizScore(0);
+    setQuizFinished(false);
+  }
+
+  if (loading) return <AppLayout><div className="detail-loading"><Spinner label="Loading lecture" /><p>Opening your study pack…</p></div></AppLayout>;
+  if (error || !lecture) return <AppLayout><div className="detail-error"><h2>We couldn't open this lecture.</h2><p>{error || 'The lecture may have been deleted.'}</p><Link to="/app" className="button button-dark"><ArrowLeft size={15} /> Back to workspace</Link></div></AppLayout>;
+
+  if (lecture.status === 'processing') return <AppLayout><div className="detail-loading"><Spinner label="Processing" /><p>Building your study pack. Long recordings take a few minutes; you can leave this page.</p></div></AppLayout>;
+  if (lecture.status === 'failed') return <AppLayout><div className="detail-error"><h2>Processing failed.</h2><p>{actionMessage || lecture.error}</p>{lecture.transcript && <button className="button button-dark" onClick={handleRetry}>Retry</button>} <button className="button button-outline" onClick={handleDelete}>Delete</button></div></AppLayout>;
+
+  const cards = lecture.flashcards || [];
+  const questions = lecture.quiz || [];
+  const currentCard = cards[cardIndex];
+  const currentQuestion = questions[quizIndex];
+  const createdDate = new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(lecture.createdAt));
+
+  return (
+    <AppLayout>
+      <title>{lecture.title} — LectNote</title><meta name="robots" content="noindex, nofollow" />
+      <div className="detail-topline"><Link to="/app" className="back-workspace"><ArrowLeft size={15} /> All lectures</Link><span>STUDY PACK / {String(id).slice(-6).toUpperCase()}</span></div>
+      <section className="detail-heading">
+        <div><div className="eyebrow">{lecture.source === 'audio' ? <><FileAudio2 size={12} /> AUDIO LECTURE</> : <><FileText size={12} /> PASTED NOTES</>} <span className="eyebrow-divider">/</span> {createdDate.toUpperCase()}</div><h1>{lecture.title}</h1><p>{lecture.summary?.overview || 'Your lecture study pack is ready.'}</p></div>
+        <div className="detail-actions"><button className="button button-outline" onClick={handleRename}>Rename</button><button className="icon-button danger-icon" onClick={handleDelete} title="Delete lecture" aria-label="Delete lecture"><Trash2 size={16} /></button></div>
+      </section>
+      <div className="detail-stats"><div><span>01 / KEY IDEAS</span><strong>{lecture.summary?.keyPoints?.length || 0}</strong></div><div><span>02 / FLASHCARDS</span><strong>{cards.length}</strong></div><div><span>03 / PRACTICE QUESTIONS</span><strong>{questions.length}</strong></div><div><span>04 / IMPORTANT TERMS</span><strong>{lecture.importantTerms?.length || 0}</strong></div></div>
+      <div className="detail-tabs" role="tablist" aria-label="Study pack sections">{tabs.map(({ id: tabId, label, icon: Icon }) => <button key={tabId} role="tab" aria-selected={tab === tabId} className={tab === tabId ? 'active' : ''} onClick={() => setTab(tabId)}><Icon size={15} /> {label}{tabId === 'flashcards' && <span className="tab-count">{cards.length}</span>}</button>)}</div>
+      {actionMessage && <div className="inline-notice" role="status">{actionMessage}<button onClick={() => setActionMessage('')} aria-label="Dismiss message">×</button></div>}
+
+      {tab === 'summary' && <div className="summary-layout">
+        <section className="summary-main"><div className="section-label"><Sparkles size={15} /> THE BIG PICTURE</div><h2>In a nutshell</h2><p className="overview-copy">{lecture.summary?.overview}</p><div className="content-divider" /><div className="section-label"><BookOpen size={15} /> WHAT MATTERS</div><h2>Key ideas to remember</h2><div className="key-points-list">{(lecture.summary?.keyPoints || []).map((point, index) => <div className="key-point" key={`${index}-${point}`}><span>{String(index + 1).padStart(2, '0')}</span><p>{point}</p></div>)}</div><div className="content-divider" /><div className="section-label"><Lightbulb size={15} /> BEFORE YOU CLOSE THIS</div><h2>Key takeaways</h2><div className="takeaway-list">{(lecture.summary?.takeaways || []).map((item, index) => <p key={index}><Check size={15} /> {item}</p>)}</div></section>
+        <aside className="summary-side"><div className="side-info-card"><span className="side-card-kicker">YOUR STUDY ROUTINE</span><h3>Read it.<br /><em>Recall it.</em><br />Own it.</h3><p>Move through the flashcards, then finish with a quick quiz to see what stuck.</p><button className="button button-dark" onClick={() => setTab('flashcards')}>Start revising <ArrowRight size={15} /></button></div><div className="terms-card"><span className="side-card-kicker">THE VOCABULARY</span><h3>Important terms</h3>{(lecture.importantTerms || []).length ? lecture.importantTerms.map((term, index) => <div className="term-row" key={index}><strong>{term.term}</strong><p>{term.definition}</p></div>) : <p className="muted-copy">No separate terms were identified in this lecture.</p>}</div></aside>
+      </div>}
+
+      {tab === 'flashcards' && <section className="flashcards-section"><div className="study-section-heading"><div><div className="section-label"><BookOpenCheck size={15} /> ACTIVE RECALL</div><h2>Put your memory to work.</h2><p>Try to answer before revealing the back of the card.</p></div><span className="study-counter">{cards.length ? String(cardIndex + 1).padStart(2, '0') : '00'} <i>/</i> {String(cards.length).padStart(2, '0')}</span></div>
+        {currentCard ? <div className="flashcard-stage"><button className={`flashcard ${revealed ? 'is-revealed' : ''}`} onClick={() => setRevealed((value) => !value)} aria-label={revealed ? 'Show question' : 'Reveal answer'}><span className="flashcard-topline">{revealed ? 'THE ANSWER' : 'QUESTION'} <span>{revealed ? '02 / RECALL' : '01 / THINK'}</span></span><span className="flashcard-center">{revealed ? currentCard.answer : currentCard.question}</span><span className="flashcard-bottomline">{revealed ? 'TAP TO SEE QUESTION AGAIN' : 'TAP TO REVEAL ANSWER'} <RotateCcw size={14} /></span></button><div className="flashcard-controls"><button className="button button-outline" onClick={() => changeCard(-1)}><ChevronLeft size={16} /> Previous</button><span>{revealed ? 'Nice. Ready for the next one?' : 'Take a moment to think.'}</span><button className="button button-dark" onClick={() => changeCard(1)}>Next card <ChevronRight size={16} /></button></div></div> : <div className="empty-study"><BookOpenCheck size={28} /><h3>No flashcards generated</h3><p>This transcript may not have contained enough distinct concepts for cards.</p></div>}
+      </section>}
+
+      {tab === 'quiz' && <section className="quiz-section"><div className="study-section-heading"><div><div className="section-label"><Check size={15} /> CHECK YOUR UNDERSTANDING</div><h2>A quick knowledge check.</h2><p>Choose the best answer. The explanation appears after you answer.</p></div><span className="study-counter">{questions.length ? String(Math.min(quizIndex + 1, questions.length)).padStart(2, '0') : '00'} <i>/</i> {String(questions.length).padStart(2, '0')}</span></div>
+        {questions.length ? quizFinished ? <div className="quiz-result"><div className="result-icon"><Check size={23} /></div><span className="section-label">QUIZ COMPLETE</span><h3>{quizScore} / {questions.length}</h3><p>{quizScore === questions.length ? 'Excellent recall. You have this down.' : quizScore >= questions.length / 2 ? 'Good work. Review the explanations and try again.' : 'A useful first pass. Revisit the summary and give it another go.'}</p><button className="button button-dark" onClick={resetQuiz}><RotateCcw size={15} /> Try again</button></div> : <div className="quiz-card"><div className="quiz-progress"><span style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }} /></div><div className="quiz-card-top"><span>QUESTION {String(quizIndex + 1).padStart(2, '0')}</span><span>{quizScore} CORRECT SO FAR</span></div><h3>{currentQuestion.question}</h3><div className="quiz-options">{currentQuestion.options.map((option, index) => <button key={index} className={`quiz-option ${selectedAnswer === index ? 'selected' : ''} ${selectedAnswer !== null && index === currentQuestion.answerIndex ? 'correct' : ''} ${selectedAnswer === index && index !== currentQuestion.answerIndex ? 'incorrect' : ''}`} onClick={() => answerQuiz(index)} disabled={selectedAnswer !== null}><span>{String.fromCharCode(65 + index)}</span>{option}{selectedAnswer !== null && index === currentQuestion.answerIndex && <Check size={17} />}</button>)}</div>{selectedAnswer !== null && <div className="quiz-explanation"><strong>{selectedAnswer === currentQuestion.answerIndex ? 'That’s right.' : 'Not quite — here’s why.'}</strong><p>{currentQuestion.explanation || 'Review the key ideas in your summary.'}</p><button className="button button-dark" onClick={nextQuiz}>{quizIndex + 1 === questions.length ? 'See results' : 'Next question'} <ArrowRight size={15} /></button></div>}</div> : <div className="empty-study"><Check size={28} /><h3>No quiz questions generated</h3><p>Try revisiting the summary or add more lecture detail.</p></div>}
+      </section>}
+
+      {tab === 'transcript' && <section className="transcript-section"><div className="study-section-heading"><div><div className="section-label"><Volume2 size={15} /> THE SOURCE MATERIAL</div><h2>Your lecture, in text.</h2><p>Keep the original transcript close while you revise.</p></div><button className="button button-outline" onClick={copyTranscript}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Copied' : 'Copy transcript'}</button></div><article className="transcript-paper"><div className="transcript-paper-head"><span>LECTNOTE / TRANSCRIPT</span><span>{lecture.language?.toUpperCase() || 'AUTO'}</span></div><p>{lecture.transcript}</p><div className="transcript-paper-foot"><span>END OF TRANSCRIPT</span><span>{lecture.transcript?.trim().split(/\s+/).filter(Boolean).length || 0} WORDS</span></div></article></section>}
+      <div className="detail-endnote"><span>YOU'VE GOT THIS / ONE CONCEPT AT A TIME</span><Link to="/app">Back to your library <ArrowRight size={14} /></Link></div>
+    </AppLayout>
+  );
+}

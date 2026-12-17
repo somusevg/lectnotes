@@ -1,0 +1,14 @@
+# LectNote
+
+> LectNote is a web app that turns lecture audio or pasted transcripts into summaries, key terms, flashcards and practice quizzes.
+
+## FAQ
+
+### What can I upload?
+A lecture recording or a pasted transcript.
+
+### Which languages work?
+English, Hindi and Marathi can be selected, or use auto-detect.
+
+### Are AI notes always correct?
+No. Check important facts against your lecture.
