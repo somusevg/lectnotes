@@ -71,7 +71,7 @@ Render's session cookie is HTTP-only, Secure, and `SameSite=None` in production 
 6. Rename and delete a test lecture. Check that a second account cannot access the first account's lecture by ID.
 7. Confirm invalid audio types and oversized files are rejected.
 8. In browser DevTools, confirm API calls target the Render service, credentialed requests work, and no Gemini key or other backend secret appears in client source or assets.
-9. Check `/robots.txt`, `/sitemap.xml`, and `/llms.txt` on the Vercel site.
+9. Check `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and `/llms-full.txt` on the Vercel site. Confirm both AI reference files return plain text, and the canonical URL and sitemap use `https://lectnotes.vercel.app/` rather than localhost.
 
 ## Local verification
 

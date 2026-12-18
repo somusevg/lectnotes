@@ -7,6 +7,8 @@ LectNotes turns lecture audio or pasted notes into a private study pack with a s
 - Google Sign-In with verified-email enforcement.
 - Microphone recording that feeds recorded audio into the chunked transcription pipeline after pausing.
 - Audio transcription and transcript-based study packs through the Gemini API.
+- Server-reported audio-chunk and study-section progress, with a live countdown that recalibrates as work completes.
+- Lecture-grounded concept-map figures in the summary, plus key ideas, takeaways, and important terms.
 - Saved, private lectures with transcript, rename, retry, and delete flows.
 - English, Hindi, Marathi, and automatic language options.
 - Zod request validation, HTTP-only JWT sessions, rate limits, Helmet headers, upload validation, and per-user lecture access.
@@ -22,6 +24,14 @@ LectNotes turns lecture audio or pasted notes into a private study pack with a s
 | Hosting | Vercel static frontend, Render web service |
 
 The browser sends all API requests and audio uploads directly to Render. `VITE_API_URL` is the public API origin. The Gemini API key, MongoDB URI, and JWT secret are only read by the server.
+
+## Public product references
+
+- [`/llms.txt`](https://lectnotes.vercel.app/llms.txt) is a concise product reference for AI assistants and crawlers.
+- [`/llms-full.txt`](https://lectnotes.vercel.app/llms-full.txt) contains the extended product, workflow, language, privacy, and FAQ reference.
+- The homepage includes WebApplication structured data and links to both references. The sitemap lists the public homepage; account and lecture routes are excluded from discovery.
+
+These references make product details easier to retrieve, but cannot guarantee search ranking, citations, or inclusion in AI answers.
 
 ## Local development
 

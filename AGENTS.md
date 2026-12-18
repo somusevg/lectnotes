@@ -31,7 +31,7 @@ LectNotes is a classroom lecture summarizer and revision tool. The core journey 
 4. Verify upload file-size and MIME/extension rejections.
 5. Verify one successful audio and one pasted-text workflow with a live Gemini key.
 6. Verify user A cannot retrieve user B's lecture by guessing an ID.
-7. Verify `/api/health`, static asset serving, `robots.txt`, `sitemap.xml`, and `llms.txt` on the deployed host.
+7. Verify `/api/health`, static asset serving, `robots.txt`, `sitemap.xml`, `llms.txt`, and `llms-full.txt` on the deployed host. Confirm AI reference files return `text/plain` and production canonical/sitemap URLs do not point to localhost.
 
 ## Team review responsibilities
 
