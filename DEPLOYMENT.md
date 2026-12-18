@@ -67,7 +67,7 @@ Render's session cookie is HTTP-only, Secure, and `SameSite=None` in production 
 2. Visit the Vercel URL, refresh `/login`, `/app`, and a lecture URL, and check that static assets load.
 3. Create an account with Google and confirm the email is verified, the session persists after reload, and sign-out clears the session.
 4. Sign in with Google using the verified address from an existing legacy password account; confirm its profile and saved lectures remain available and its password sign-in is retired.
-5. Submit pasted text, upload a short permitted audio file, and record a lecture from the microphone. Pause the microphone recording to start transcription, then confirm each study pack completes and can be reopened after refresh.
+5. Submit pasted text, upload a short permitted audio file, and record a lecture from the microphone. Pause the microphone recording to start transcription, confirm the remaining-time countdown and progress update, and verify the study pack opens promptly when the job completes.
 6. Rename and delete a test lecture. Check that a second account cannot access the first account's lecture by ID.
 7. Confirm invalid audio types and oversized files are rejected.
 8. In browser DevTools, confirm API calls target the Render service, credentialed requests work, and no Gemini key or other backend secret appears in client source or assets.

@@ -36,6 +36,7 @@ export const api = {
   listLectures: (page = 1) => request(`/lectures?page=${page}`),
   retryLecture: (id) => request(`/lectures/${id}/retry`, { method: 'POST' }),
   getLecture: (id) => request(`/lectures/${id}`),
+  getLectureProgress: (id) => request(`/lectures/${id}/progress`),
   processAudio: (formData) => request('/lectures/process', { method: 'POST', body: formData }),
   processText: (data) => request('/lectures/from-text', { method: 'POST', body: JSON.stringify(data) }),
   renameLecture: (id, title) => request(`/lectures/${id}`, { method: 'PATCH', body: JSON.stringify({ title }) }),

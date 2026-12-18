@@ -172,6 +172,23 @@ export async function getLecture(req, res) {
   res.json({ lecture: mapLecture(lecture, true) });
 }
 
+export async function getLectureProgress(req, res) {
+  const lecture = await Lecture.findOne({ _id: req.params.id, user: req.user.id })
+    .select('title source status error processingProgress createdAt');
+  if (!lecture) throw new HttpError(404, 'Lecture not found.', 'LECTURE_NOT_FOUND');
+  res.json({
+    lecture: {
+      id: String(lecture._id),
+      title: lecture.title,
+      source: lecture.source,
+      status: lecture.status,
+      error: lecture.error,
+      processingProgress: lecture.processingProgress,
+      createdAt: lecture.createdAt,
+    },
+  });
+}
+
 export async function renameLecture(req, res) {
   const { title } = updateSchema.parse(req.body);
   const lecture = await Lecture.findOneAndUpdate(

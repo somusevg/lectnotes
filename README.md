@@ -7,7 +7,7 @@ LectNotes turns lecture audio or pasted notes into a private study pack with a s
 - Google Sign-In with verified-email enforcement.
 - Microphone recording that feeds recorded audio into the chunked transcription pipeline after pausing.
 - Audio transcription and transcript-based study packs through the Gemini API.
-- Server-reported audio-chunk and study-section progress, with a live countdown that recalibrates as work completes.
+- Server-reported audio-chunk and study-section progress, with a live remaining-time countdown that recalibrates as work completes and a lightweight status poll that opens results as soon as the job is ready.
 - Lecture-grounded concept-map figures in the summary, plus key ideas, takeaways, and important terms.
 - Saved, private lectures with transcript, rename, retry, and delete flows.
 - English, Hindi, Marathi, and automatic language options.
@@ -114,6 +114,7 @@ Private lecture routes require the `lectnote_session` HTTP-only cookie.
 | `POST` | `/api/lectures/from-text` | Create a study pack from pasted notes |
 | `GET` | `/api/lectures` | List the signed-in user's lectures |
 | `GET` | `/api/lectures/:id` | Read one of the user's lectures |
+| `GET` | `/api/lectures/:id/progress` | Read lightweight processing status without re-downloading the transcript |
 | `PATCH` | `/api/lectures/:id` | Rename a lecture |
 | `DELETE` | `/api/lectures/:id` | Delete a lecture |
 

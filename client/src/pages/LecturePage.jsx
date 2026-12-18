@@ -24,6 +24,43 @@ function formatClock(seconds) {
   return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
 }
 
+function estimateRemainingSeconds(lecture, now) {
+  const progress = lecture.processingProgress || {};
+  const stage = progress.stage || 'queued';
+  if (stage === 'ready' || stage === 'failed') return 0;
+
+  const startedAt = timestamp(progress.startedAt, timestamp(lecture.createdAt, now));
+  const stageStartedAt = timestamp(progress.stageStartedAt, startedAt);
+  const lastUpdatedAt = timestamp(progress.lastUpdatedAt, stageStartedAt);
+  const completed = Math.max(0, Number(progress.completed) || 0);
+  const total = Math.max(0, Number(progress.total) || 0);
+  const secondsSinceLastUpdate = Math.max(0, (now - lastUpdatedAt) / 1000);
+
+  if (total > completed) {
+    const stageElapsed = Math.max(0, (lastUpdatedAt - stageStartedAt) / 1000);
+    const baselinePerUnit = stage === 'transcribing' ? 120 : 90;
+    const perUnit = completed ? stageElapsed / completed : baselinePerUnit;
+    const remainingInStage = completed
+      ? perUnit * (total - completed) - secondsSinceLastUpdate
+      : perUnit * total - Math.max(0, (now - stageStartedAt) / 1000);
+    const estimatedSummarySections = stage === 'transcribing' ? Math.max(1, Math.ceil(total / 6)) : 0;
+    return Math.max(0, Math.ceil(remainingInStage + estimatedSummarySections * 90 + 15));
+  }
+
+  if (total > 0 && completed >= total) {
+    const nextStep = stage === 'transcribing' ? Math.max(1, Math.ceil(total / 6)) * 90 + 15 : 15;
+    return Math.max(0, Math.ceil(nextStep - secondsSinceLastUpdate));
+  }
+
+  if (stage === 'saving') return Math.max(0, 15 - secondsSinceLastUpdate);
+
+  // Keep a countdown visible during queueing and audio preparation, when the
+  // server has not discovered the number of chunks yet. It is replaced by a
+  // measured estimate as soon as chunk progress arrives.
+  const initialEstimate = lecture.source === 'audio' ? 240 : 120;
+  return Math.max(0, Math.ceil(initialEstimate - Math.max(0, (now - startedAt) / 1000)));
+}
+
 function TopicFigure({ lecture }) {
   const visual = lecture.visual || {};
   const terms = lecture.importantTerms || [];
@@ -59,21 +96,11 @@ function TopicFigure({ lecture }) {
 function ProcessingStudyPack({ lecture, now }) {
   const progress = lecture.processingProgress || {};
   const stage = progress.stage || 'queued';
-  const startedAt = timestamp(progress.startedAt, timestamp(lecture.createdAt, now));
-  const stageStartedAt = timestamp(progress.stageStartedAt, startedAt);
-  const lastUpdatedAt = timestamp(progress.lastUpdatedAt, stageStartedAt);
-  const elapsed = Math.floor((now - startedAt) / 1000);
-  const stageElapsed = Math.max(0, (lastUpdatedAt - stageStartedAt) / 1000);
   const completed = Math.max(0, Number(progress.completed) || 0);
   const total = Math.max(0, Number(progress.total) || 0);
   const percent = total ? Math.min(100, Math.round((completed / total) * 100)) : null;
-  const averageUnit = completed ? stageElapsed / completed : 0;
-  const activeUnitElapsed = Math.max(0, (now - lastUpdatedAt) / 1000);
-  const baselineUnitSeconds = stage === 'transcribing' ? 120 : stage === 'summarizing' ? 90 : 0;
-  const roughRemaining = Math.max(0, baselineUnitSeconds * total - (now - stageStartedAt) / 1000);
-  const estimatedLeft = total > 0 && completed < total
-    ? Math.max(0, Math.ceil(completed > 0 ? averageUnit * (total - completed) - activeUnitElapsed : roughRemaining))
-    : null;
+  const estimatedLeft = estimateRemainingSeconds(lecture, now);
+  const isFinishing = estimatedLeft === 0;
   const title = {
     queued: 'Getting things ready',
     preparing: 'Preparing your audio',
@@ -101,10 +128,10 @@ function ProcessingStudyPack({ lecture, now }) {
           <span style={percent === null ? undefined : { width: `${percent}%` }} />
         </div>
         <div className="processing-time-row">
-          <div><Clock3 size={15} /><span>{estimatedLeft === null ? 'Time elapsed' : completed > 0 ? 'Estimated time left in this step' : 'Rough time left in this step'}</span></div>
-          <strong>{formatClock(estimatedLeft === null ? elapsed : estimatedLeft)}</strong>
+          <div><Clock3 size={15} /><span>Estimated time remaining</span></div>
+          <strong>{isFinishing ? 'Finishing' : formatClock(estimatedLeft)}</strong>
         </div>
-        <p className="processing-footnote">The countdown starts with a rough estimate, then adjusts to your actual processing speed. You can leave this page; your results will appear here when ready.</p>
+        <p className="processing-footnote">The estimate recalculates from completed audio chunks and study sections. When the countdown reaches zero, the app keeps checking and opens your study pack as soon as processing finishes.</p>
       </div>
     </div>
   );
@@ -141,7 +168,21 @@ export function LecturePage() {
 
   useEffect(() => {
     if (lecture?.status !== 'processing') return undefined;
-    const timer = setTimeout(() => api.getLecture(id).then((r) => setLecture(r.lecture)).catch(() => setLecture((l) => ({ ...l }))), 5000);
+    const remaining = estimateRemainingSeconds(lecture, clockNow);
+    const delay = remaining <= 10 ? 1000 : 3000;
+    const timer = setTimeout(async () => {
+      try {
+        const { lecture: status } = await api.getLectureProgress(id);
+        if (status.status === 'processing') setLecture((current) => ({ ...current, ...status }));
+        else setLecture((await api.getLecture(id)).lecture);
+      } catch {
+        try {
+          setLecture((await api.getLecture(id)).lecture);
+        } catch {
+          setLecture((current) => ({ ...current }));
+        }
+      }
+    }, delay);
     return () => clearTimeout(timer);
   }, [lecture, id]);
 

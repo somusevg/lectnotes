@@ -4,6 +4,7 @@ import multer from 'multer';
 import {
   deleteLecture,
   getLecture,
+  getLectureProgress,
   listLectures,
   processAudio,
   processText,
@@ -35,6 +36,7 @@ router.get('/', asyncHandler(listLectures));
 router.post('/process', upload.single('audio'), asyncHandler(processAudio));
 router.post('/from-text', asyncHandler(processText));
 router.post('/:id/retry', asyncHandler(retryLecture));
+router.get('/:id/progress', asyncHandler(getLectureProgress));
 router.get('/:id', asyncHandler(getLecture));
 router.patch('/:id', asyncHandler(renameLecture));
 router.delete('/:id', asyncHandler(deleteLecture));
