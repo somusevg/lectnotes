@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowRight, AudioLines, BookOpenCheck, BrainCircuit, Check, ChevronRight, FileAudio2, Sparkles, WandSparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Brand } from '../components/Brand';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
 const structuredData = JSON.stringify({
@@ -15,7 +16,7 @@ const structuredData = JSON.stringify({
 });
 
 const features = [
-  { number: '01', icon: AudioLines, title: 'Hear the whole picture', description: 'Transcribe classroom recordings into readable notes, with multilingual speech recognition.' },
+  { number: '01', icon: AudioLines, title: 'Hear the whole picture', description: 'Transcribe classroom recordings into readable notes with multilingual speech support.' },
   { number: '02', icon: BookOpenCheck, title: 'Find the important bits', description: 'A structured summary pulls out key ideas, useful definitions and the details worth revising.' },
   { number: '03', icon: BrainCircuit, title: 'Remember it for longer', description: 'Turn each lecture into active-recall flashcards and quick practice questions.' },
 ];
@@ -41,6 +42,7 @@ export function LandingPage() {
           <a href="#features">What you get</a>
         </nav>
         <div className="header-actions">
+          <ThemeToggle />
           {user ? <Link to="/app" className="nav-login">Open workspace</Link> : <Link to="/login" className="nav-login">Log in</Link>}
           <Link to={startLink} className="button button-dark button-small">Get started <ArrowUpRightIcon /></Link>
         </div>
@@ -93,7 +95,7 @@ export function LandingPage() {
         <section className="workflow-section" id="how-it-works">
           <div className="workflow-heading"><div className="eyebrow">A SMALLER STUDY LOOP</div><h2>From listen to <em>learn.</em></h2></div>
           <div className="workflow-steps">
-            <div className="workflow-step"><span>01</span><FileAudio2 size={20} /><h3>Bring your lecture</h3><p>Upload a recording or paste notes. English and Hindi hints are available; Marathi audio uses automatic detection.</p></div>
+            <div className="workflow-step"><span>01</span><FileAudio2 size={20} /><h3>Bring your lecture</h3><p>Upload a recording or paste notes. LectNotes supports multilingual transcription with automatic language handling.</p></div>
             <div className="workflow-connector"><i /></div>
             <div className="workflow-step"><span>02</span><Sparkles size={20} /><h3>Make sense of it</h3><p>Get a readable transcript, a clear overview and the important concepts in one place.</p></div>
             <div className="workflow-connector"><i /></div>

@@ -315,7 +315,7 @@ export function DashboardPage() {
           </div>
           {mode === 'audio' && <label className="noise-option"><input type="checkbox" checked={noiseFilter} onChange={(event) => setNoiseFilter(event.target.checked)} /><span><strong>Skip non-speech background noise</strong><small>Uses voice-activity filtering; it may also skip quiet speech.</small></span></label>}
           {error && <div className="form-error" role="alert">{error}</div>}
-          <div className="create-form-footer"><span><Languages size={14} /> English & Hindi hints · Marathi auto-detect</span><button type="submit" className="button button-blue" disabled={processing || recording || recordingStarting}>{processing ? <><Spinner /> {progress || 'Working…'}</> : recording || recordingStarting ? <>Recording…</> : <>Generate study pack <ArrowRight size={16} /></>}</button></div>
+          <div className="create-form-footer"><span><Languages size={14} /> Multilingual support</span><button type="submit" className="button button-blue" disabled={processing || recording || recordingStarting}>{processing ? <><Spinner /> {progress || 'Working…'}</> : recording || recordingStarting ? <>Recording…</> : <>Generate study pack <ArrowRight size={16} /></>}</button></div>
         </form>
       </section>
 

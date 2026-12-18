@@ -26,8 +26,8 @@ The exact number and usefulness of generated items depends on the amount and cla
 1. Open https://lectnotes.vercel.app/ and create an account or sign in using Google Sign-In.
 2. Google Sign-In is accepted only when Google confirms the account email is verified. Password-based signup and login are disabled.
 3. Start a lecture by uploading an audio recording or pasting notes/transcript.
-4. Choose a lecture language where available. The interface offers automatic detection, English and Hindi hints, and Marathi automatic detection.
-5. Wait while audio is transcribed and the study pack is generated. Longer recordings are processed in audio chunks, and the progress display estimates the time remaining for the current step. Processing estimates can change as actual chunk timings become available.
+4. Use automatic language handling or choose language guidance where available. LectNotes supports multilingual transcription.
+5. Follow the processing stage and completed audio-chunk or study-section progress while the study pack is generated. Results open as soon as processing finishes.
 6. Review the summary and visual guide, then use flashcards and the quiz to check recall. The original transcript remains available in the lecture workspace.
 
 ## Audio and source material
@@ -45,7 +45,11 @@ The configured AI provider processes submitted audio or transcript text to creat
 
 ## Supported languages
 
-The interface supports automatic language handling and English or Hindi language hints. Marathi audio uses automatic detection. Generated study material follows the selected language when specified; otherwise it follows the transcript language as understood by the model. Preserve technical terms and verify translated terminology against course materials.
+LectNotes supports multilingual speech transcription with automatic language handling and optional language guidance. Generated study material follows the selected language when specified; otherwise it follows the transcript language as understood by the model. Preserve technical terms and verify translated terminology against course materials.
+
+## Appearance
+
+The site includes a light/dark theme toggle on the public site, sign-in pages, and private workspace. It follows the device theme by default and stores a manual preference in the browser.
 
 ## Frequently asked questions
 

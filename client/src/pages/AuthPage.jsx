@@ -3,6 +3,7 @@ import GoogleButton from '../components/GoogleButton';
 import { ArrowLeft, BookOpenCheck, BrainCircuit, ShieldCheck, Sparkles } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Brand } from '../components/Brand';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
 const googleClientConfigured = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
@@ -36,7 +37,7 @@ export function AuthPage({ mode = 'login' }) {
     <div className="auth-page">
       <title>{isRegister ? 'Create your workspace' : 'Welcome back'} — LectNotes</title><meta name="robots" content="noindex, nofollow" />
       <div className="auth-left">
-        <header className="auth-header"><Brand /><Link to="/" className="back-home"><ArrowLeft size={15} /> Back to home</Link></header>
+        <header className="auth-header"><Brand /><div className="auth-header-actions"><ThemeToggle /><Link to="/" className="back-home"><ArrowLeft size={15} /> Back to home</Link></div></header>
         <div className="auth-content">
           <div className="eyebrow">{isRegister ? 'A BETTER STUDY HABIT STARTS HERE' : 'YOUR STUDY SPACE AWAITS'}</div>
           <h1>{isRegister ? <>Make every<br /><em>lecture count.</em></> : <>Good to see<br /><em>you again.</em></>}</h1>

@@ -7,10 +7,11 @@ LectNotes turns lecture audio or pasted notes into a private study pack with a s
 - Google Sign-In with verified-email enforcement.
 - Microphone recording that feeds recorded audio into the chunked transcription pipeline after pausing.
 - Audio transcription and transcript-based study packs through the Gemini API.
-- Server-reported audio-chunk and study-section progress, with a live remaining-time countdown that recalibrates as work completes and a lightweight status poll that opens results as soon as the job is ready.
+- Server-reported audio-chunk and study-section progress, with lightweight status polling that opens results as soon as the job is ready.
 - Lecture-grounded concept-map figures in the summary, plus key ideas, takeaways, and important terms.
 - Saved, private lectures with transcript, rename, retry, and delete flows.
-- English, Hindi, Marathi, and automatic language options.
+- Multilingual speech transcription with automatic language handling and optional language selection.
+- Light and dark themes across the public site, sign-in pages, and study workspace; defaults to the system setting and remembers manual changes.
 - Zod request validation, HTTP-only JWT sessions, rate limits, Helmet headers, upload validation, and per-user lecture access.
 
 ## Architecture

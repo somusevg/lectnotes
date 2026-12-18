@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, ChevronLeft, ChevronRight, Clipboard, Clock3, Copy, FileAudio2, FileText, Lightbulb, RotateCcw, Sparkles, Trash2, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, ChevronLeft, ChevronRight, Clipboard, Copy, FileAudio2, FileText, Lightbulb, RotateCcw, Sparkles, Trash2, Volume2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { Spinner } from '../components/Spinner';
@@ -11,55 +11,6 @@ const tabs = [
   { id: 'quiz', label: 'Practice quiz', icon: Check },
   { id: 'transcript', label: 'Transcript', icon: FileText },
 ];
-
-function timestamp(value, fallback) {
-  const parsed = Date.parse(value || '');
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-function formatClock(seconds) {
-  const safeSeconds = Math.max(0, Math.ceil(seconds));
-  const minutes = Math.floor(safeSeconds / 60);
-  const remainder = safeSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
-}
-
-function estimateRemainingSeconds(lecture, now) {
-  const progress = lecture.processingProgress || {};
-  const stage = progress.stage || 'queued';
-  if (stage === 'ready' || stage === 'failed') return 0;
-
-  const startedAt = timestamp(progress.startedAt, timestamp(lecture.createdAt, now));
-  const stageStartedAt = timestamp(progress.stageStartedAt, startedAt);
-  const lastUpdatedAt = timestamp(progress.lastUpdatedAt, stageStartedAt);
-  const completed = Math.max(0, Number(progress.completed) || 0);
-  const total = Math.max(0, Number(progress.total) || 0);
-  const secondsSinceLastUpdate = Math.max(0, (now - lastUpdatedAt) / 1000);
-
-  if (total > completed) {
-    const stageElapsed = Math.max(0, (lastUpdatedAt - stageStartedAt) / 1000);
-    const baselinePerUnit = stage === 'transcribing' ? 120 : 90;
-    const perUnit = completed ? stageElapsed / completed : baselinePerUnit;
-    const remainingInStage = completed
-      ? perUnit * (total - completed) - secondsSinceLastUpdate
-      : perUnit * total - Math.max(0, (now - stageStartedAt) / 1000);
-    const estimatedSummarySections = stage === 'transcribing' ? Math.max(1, Math.ceil(total / 6)) : 0;
-    return Math.max(0, Math.ceil(remainingInStage + estimatedSummarySections * 90 + 15));
-  }
-
-  if (total > 0 && completed >= total) {
-    const nextStep = stage === 'transcribing' ? Math.max(1, Math.ceil(total / 6)) * 90 + 15 : 15;
-    return Math.max(0, Math.ceil(nextStep - secondsSinceLastUpdate));
-  }
-
-  if (stage === 'saving') return Math.max(0, 15 - secondsSinceLastUpdate);
-
-  // Keep a countdown visible during queueing and audio preparation, when the
-  // server has not discovered the number of chunks yet. It is replaced by a
-  // measured estimate as soon as chunk progress arrives.
-  const initialEstimate = lecture.source === 'audio' ? 240 : 120;
-  return Math.max(0, Math.ceil(initialEstimate - Math.max(0, (now - startedAt) / 1000)));
-}
 
 function TopicFigure({ lecture }) {
   const visual = lecture.visual || {};
@@ -93,14 +44,12 @@ function TopicFigure({ lecture }) {
   );
 }
 
-function ProcessingStudyPack({ lecture, now }) {
+function ProcessingStudyPack({ lecture }) {
   const progress = lecture.processingProgress || {};
   const stage = progress.stage || 'queued';
   const completed = Math.max(0, Number(progress.completed) || 0);
   const total = Math.max(0, Number(progress.total) || 0);
   const percent = total ? Math.min(100, Math.round((completed / total) * 100)) : null;
-  const estimatedLeft = estimateRemainingSeconds(lecture, now);
-  const isFinishing = estimatedLeft === 0;
   const title = {
     queued: 'Getting things ready',
     preparing: 'Preparing your audio',
@@ -127,11 +76,6 @@ function ProcessingStudyPack({ lecture, now }) {
         <div className={`processing-track ${percent === null ? 'is-indeterminate' : ''}`} role="progressbar" aria-valuenow={percent ?? undefined} aria-valuemin="0" aria-valuemax="100" aria-label={percent === null ? title : `${title}, ${percent}% of this step`}>
           <span style={percent === null ? undefined : { width: `${percent}%` }} />
         </div>
-        <div className="processing-time-row">
-          <div><Clock3 size={15} /><span>Estimated time remaining</span></div>
-          <strong>{isFinishing ? 'Finishing' : formatClock(estimatedLeft)}</strong>
-        </div>
-        <p className="processing-footnote">The estimate recalculates from completed audio chunks and study sections. When the countdown reaches zero, the app keeps checking and opens your study pack as soon as processing finishes.</p>
       </div>
     </div>
   );
@@ -152,7 +96,6 @@ export function LecturePage() {
   const [quizFinished, setQuizFinished] = useState(false);
   const [copied, setCopied] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
-  const [clockNow, setClockNow] = useState(() => Date.now());
 
   useEffect(() => {
     let active = true;
@@ -168,8 +111,6 @@ export function LecturePage() {
 
   useEffect(() => {
     if (lecture?.status !== 'processing') return undefined;
-    const remaining = estimateRemainingSeconds(lecture, clockNow);
-    const delay = remaining <= 10 ? 1000 : 3000;
     const timer = setTimeout(async () => {
       try {
         const { lecture: status } = await api.getLectureProgress(id);
@@ -182,15 +123,9 @@ export function LecturePage() {
           setLecture((current) => ({ ...current }));
         }
       }
-    }, delay);
+    }, 3000);
     return () => clearTimeout(timer);
   }, [lecture, id]);
-
-  useEffect(() => {
-    if (lecture?.status !== 'processing') return undefined;
-    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [lecture?.status]);
 
   async function handleRetry() {
     try { setLecture((await api.retryLecture(id)).lecture); } catch (e) { setActionMessage(e.message); }
@@ -258,7 +193,7 @@ export function LecturePage() {
   if (loading) return <AppLayout><div className="detail-loading"><Spinner label="Loading lecture" /><p>Opening your study pack…</p></div></AppLayout>;
   if (error || !lecture) return <AppLayout><div className="detail-error"><h2>We couldn't open this lecture.</h2><p>{error || 'The lecture may have been deleted.'}</p><Link to="/app" className="button button-dark"><ArrowLeft size={15} /> Back to workspace</Link></div></AppLayout>;
 
-  if (lecture.status === 'processing') return <AppLayout><ProcessingStudyPack lecture={lecture} now={clockNow} /></AppLayout>;
+  if (lecture.status === 'processing') return <AppLayout><ProcessingStudyPack lecture={lecture} /></AppLayout>;
   if (lecture.status === 'failed') return <AppLayout><div className="detail-error"><h2>Processing failed.</h2><p>{actionMessage || lecture.error}</p>{lecture.transcript && <button className="button button-dark" onClick={handleRetry}>Retry</button>} <button className="button button-outline" onClick={handleDelete}>Delete</button></div></AppLayout>;
 
   const cards = lecture.flashcards || [];

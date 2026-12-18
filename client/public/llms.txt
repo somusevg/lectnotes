@@ -24,6 +24,7 @@ LectNotes is a web-based study tool for students. A study pack can include a rea
 - Lectures and generated study packs are private to the signed-in account.
 - Audio and transcript content is sent to the configured AI provider for the requested processing. Uploaded audio is temporary and removed after processing; transcripts and study packs are saved to the account.
 - The workspace, login, registration, and lecture pages are account-specific and are not public reference content.
+- A light/dark theme toggle is available throughout the site. It follows the device setting by default and remembers a manual choice in the browser.
 
 ## Extended reference
 

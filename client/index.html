@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f4f0" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('lectnotes-theme');
+        const initialTheme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = initialTheme;
+        document.querySelector('meta[name="theme-color"]').content = initialTheme === 'dark' ? '#10151e' : '#f5f4f0';
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
     <meta name="description" content="Turn classroom lectures into clear notes, revision flashcards and practice quizzes with LectNotes." />
     <meta name="robots" content="index, follow" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -24,7 +36,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript><main><h1>LectNotes: turn lectures into study packs</h1><p>LectNotes helps students turn lecture recordings or pasted notes into a private study pack with a transcript, clear summary, key ideas, important terms, a concept-map figure, flashcards and a practice quiz.</p><h2>How it works</h2><ol><li>Sign in with a verified Google account.</li><li>Upload a lecture recording or paste your notes.</li><li>Review the generated study pack, then practise with flashcards and quiz questions.</li></ol><h2>Language support</h2><p>The app provides automatic language handling, English and Hindi hints, and Marathi automatic detection.</p><h2>Accuracy and privacy</h2><p>Generated material can contain mistakes; check important facts against the original lecture and course materials. Saved lectures are private to the signed-in account. Audio and transcript content is sent to the configured AI provider for processing.</p><p><a href="/llms.txt">Short AI reference</a> · <a href="/llms-full.txt">Full product reference</a></p></main></noscript>
+    <noscript><main><h1>LectNotes: turn lectures into study packs</h1><p>LectNotes helps students turn lecture recordings or pasted notes into a private study pack with a transcript, clear summary, key ideas, important terms, a concept-map figure, flashcards and a practice quiz.</p><h2>How it works</h2><ol><li>Sign in with a verified Google account.</li><li>Upload a lecture recording or paste your notes.</li><li>Review the generated study pack, then practise with flashcards and quiz questions.</li></ol><h2>Language support</h2><p>LectNotes supports multilingual speech transcription and automatic language handling.</p><h2>Accuracy and privacy</h2><p>Generated material can contain mistakes; check important facts against the original lecture and course materials. Saved lectures are private to the signed-in account. Audio and transcript content is sent to the configured AI provider for processing.</p><p><a href="/llms.txt">Short AI reference</a> · <a href="/llms-full.txt">Full product reference</a></p></main></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
