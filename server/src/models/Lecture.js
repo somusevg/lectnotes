@@ -17,6 +17,27 @@ const quizSchema = new mongoose.Schema({
   explanation: { type: String, default: '' },
 }, { _id: false });
 
+const visualNodeSchema = new mongoose.Schema({
+  label: { type: String, required: true, trim: true },
+  relation: { type: String, default: '', trim: true },
+  detail: { type: String, required: true, trim: true },
+}, { _id: false });
+
+const visualSchema = new mongoose.Schema({
+  title: { type: String, default: '' },
+  core: { type: String, default: '' },
+  nodes: { type: [visualNodeSchema], default: [] },
+}, { _id: false });
+
+const processingProgressSchema = new mongoose.Schema({
+  stage: { type: String, enum: ['queued', 'preparing', 'transcribing', 'summarizing', 'saving', 'ready', 'failed'], default: 'queued' },
+  completed: { type: Number, default: 0 },
+  total: { type: Number, default: 0 },
+  startedAt: { type: Date, default: Date.now },
+  stageStartedAt: { type: Date, default: Date.now },
+  lastUpdatedAt: { type: Date, default: Date.now },
+}, { _id: false });
+
 const lectureSchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   title: { type: String, required: true, trim: true, maxlength: 120 },
@@ -31,8 +52,10 @@ const lectureSchema = new mongoose.Schema({
     takeaways: { type: [String], default: [] },
   },
   importantTerms: { type: [termSchema], default: [] },
+  visual: { type: visualSchema, default: () => ({}) },
   flashcards: { type: [flashcardSchema], default: [] },
   quiz: { type: [quizSchema], default: [] },
+  processingProgress: { type: processingProgressSchema, default: () => ({}) },
 }, { timestamps: true });
 
 lectureSchema.index({ user: 1, createdAt: -1 });

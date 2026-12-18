@@ -6,11 +6,31 @@ export function normalizeStudyPack(input) {
   const terms = Array.isArray(data.importantTerms) ? data.importantTerms : [];
   const flashcards = Array.isArray(data.flashcards) ? data.flashcards : [];
   const quiz = Array.isArray(data.quiz) ? data.quiz : [];
+  const visual = data.visual && typeof data.visual === 'object' ? data.visual : {};
 
   const keyPoints = (Array.isArray(summary.keyPoints) ? summary.keyPoints : [])
     .map((item) => cleanString(item)).filter(Boolean).slice(0, 12);
   const takeaways = (Array.isArray(summary.takeaways) ? summary.takeaways : [])
     .map((item) => cleanString(item)).filter(Boolean).slice(0, 8);
+
+  const importantTerms = terms.slice(0, 15).map((item) => ({
+    term: cleanString(item?.term),
+    definition: cleanString(item?.definition),
+  })).filter((item) => item.term && item.definition);
+  const visualNodes = (Array.isArray(visual.nodes) ? visual.nodes : [])
+    .slice(0, 4)
+    .map((item) => ({
+      label: cleanString(item?.label, cleanString(item?.term)).slice(0, 42),
+      relation: cleanString(item?.relation).slice(0, 48),
+      detail: cleanString(item?.detail, cleanString(item?.definition)).slice(0, 140),
+    }))
+    .filter((item) => item.label && item.detail);
+  const fallbackNodes = importantTerms.slice(0, 4).map((item) => ({
+    label: item.term.slice(0, 42),
+    relation: 'connects to',
+    detail: item.definition.slice(0, 140),
+  }));
+  const nodes = visualNodes.length >= 2 ? visualNodes : fallbackNodes;
 
   return {
     summary: {
@@ -18,10 +38,12 @@ export function normalizeStudyPack(input) {
       keyPoints,
       takeaways,
     },
-    importantTerms: terms.slice(0, 15).map((item) => ({
-      term: cleanString(item?.term),
-      definition: cleanString(item?.definition),
-    })).filter((item) => item.term && item.definition),
+    importantTerms,
+    visual: {
+      title: cleanString(visual.title, 'How the ideas connect').slice(0, 72),
+      core: cleanString(visual.core, keyPoints[0] || 'Main lecture idea').slice(0, 72),
+      nodes,
+    },
     flashcards: flashcards.slice(0, 20).map((item) => ({
       question: cleanString(item?.question),
       answer: cleanString(item?.answer),

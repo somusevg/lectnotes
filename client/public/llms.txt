@@ -1,14 +1,30 @@
 # LectNotes
 
-> LectNotes is a web app that turns lecture audio or pasted transcripts into summaries, key terms, flashcards and practice quizzes.
+> LectNotes turns lecture recordings and pasted notes into a private, structured study pack students can use to understand and revise course material.
 
-## FAQ
+LectNotes is a web-based study tool for students. A study pack can include a readable transcript, a concise overview, key ideas, takeaways, important terms, a topic concept map, active-recall flashcards, and practice quiz questions.
 
-### What can I upload?
-A lecture recording or a pasted transcript.
+## Product links
 
-### Which languages work?
-English, Hindi and Marathi can be selected, or use auto-detect.
+- [Home](https://lectnotes.vercel.app/): public product overview and workflow.
+- [Full product reference](https://lectnotes.vercel.app/llms-full.txt): detailed capabilities, workflow, language behavior, account requirements, and limitations.
+- [Sitemap](https://lectnotes.vercel.app/sitemap.xml): public pages intended for discovery.
+- [Contact](mailto:hello@lectnote.app): product support.
 
-### Are AI notes always correct?
-No. Check important facts against your lecture.
+## Core workflow
+
+1. Sign in with a Google account whose email is verified.
+2. Upload a lecture recording or paste lecture notes/transcript.
+3. For audio, pause an in-app microphone recording or upload a file; audio is transcribed in chunks for longer recordings.
+4. Review and revise from the generated study pack: summary, key ideas, terms, concept map, flashcards, quiz, and transcript.
+
+## Important boundaries
+
+- Study packs are generated from the supplied lecture material and can contain mistakes. Students should check important facts against their course materials.
+- Lectures and generated study packs are private to the signed-in account.
+- Audio and transcript content is sent to the configured AI provider for the requested processing. Uploaded audio is temporary and removed after processing; transcripts and study packs are saved to the account.
+- The workspace, login, registration, and lecture pages are account-specific and are not public reference content.
+
+## Extended reference
+
+See [llms-full.txt](https://lectnotes.vercel.app/llms-full.txt) for fuller product details and answers to common questions.

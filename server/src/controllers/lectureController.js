@@ -34,8 +34,10 @@ function mapLecture(lecture, includeTranscript = false) {
     language: data.language,
     summary: data.summary,
     importantTerms: data.importantTerms,
+    visual: data.visual,
     flashcards: data.flashcards,
     quiz: data.quiz,
+    processingProgress: data.processingProgress,
     ...(includeTranscript ? { transcript: data.transcript } : {}),
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
@@ -57,19 +59,41 @@ async function reserve(userId) {
 }
 
 async function runJob(lecture, userId, audio) {
+  const reportProgress = async ({ stage, completed = 0, total = 0 }) => {
+    const now = new Date();
+    const previous = lecture.processingProgress?.toObject?.() || lecture.processingProgress || {};
+    lecture.processingProgress = {
+      stage,
+      completed,
+      total,
+      startedAt: previous.startedAt || lecture.createdAt || now,
+      stageStartedAt: previous.stage === stage ? previous.stageStartedAt || now : now,
+      lastUpdatedAt: now,
+    };
+    await lecture.save();
+  };
+
   try {
     if (audio) {
-      const out = await transcribeLong(audio.path, audio.language, audio.noiseFilter);
+      const out = await transcribeLong(audio.path, audio.language, audio.noiseFilter, reportProgress);
       lecture.transcript = out.transcript;
       if (audio.language === 'auto' && out.detected) lecture.language = out.detected.slice(0, 12);
       await lecture.save();
     }
     const code = lecture.language.toLowerCase().split('-')[0];
-    Object.assign(lecture, await studyLong(lecture.transcript, languageNames[code] || 'auto'), { status: 'ready', error: '' });
+    const pack = await studyLong(lecture.transcript, languageNames[code] || 'auto', reportProgress);
+    await reportProgress({ stage: 'saving', completed: 0, total: 0 });
+    Object.assign(lecture, pack, { status: 'ready', error: '' });
+    lecture.processingProgress = { ...lecture.processingProgress.toObject(), stage: 'ready', completed: 1, total: 1, lastUpdatedAt: new Date() };
     await lecture.save();
   } catch (error) {
     console.error('[job]', lecture.id, error.message);
-    await Lecture.updateOne({ _id: lecture._id, user: userId }, { status: 'failed', error: error.status ? error.message : 'Processing failed. Please retry.' });
+    await Lecture.updateOne({ _id: lecture._id, user: userId }, {
+      status: 'failed',
+      error: error.status ? error.message : 'Processing failed. Please retry.',
+      'processingProgress.stage': 'failed',
+      'processingProgress.lastUpdatedAt': new Date(),
+    });
   } finally {
     active.delete(userId);
     if (audio) await rm(audio.path, { force: true });
@@ -80,7 +104,21 @@ async function start(req, res, fields, audio) {
   await reserve(req.user.id);
   let lecture;
   try {
-    lecture = await Lecture.create({ ...fields, user: req.user.id, title: safeTitle(fields.title), status: 'processing' });
+    const now = new Date();
+    lecture = await Lecture.create({
+      ...fields,
+      user: req.user.id,
+      title: safeTitle(fields.title),
+      status: 'processing',
+      processingProgress: {
+        stage: audio ? 'preparing' : 'summarizing',
+        completed: 0,
+        total: 0,
+        startedAt: now,
+        stageStartedAt: now,
+        lastUpdatedAt: now,
+      },
+    });
   } catch (error) {
     active.delete(req.user.id);
     throw error;
@@ -112,6 +150,8 @@ export async function retryLecture(req, res) {
   if (!lecture?.transcript) throw new HttpError(409, 'Nothing to retry. Upload the recording again.', 'NO_RETRY');
   await reserve(req.user.id);
   lecture.status = 'processing';
+  const now = new Date();
+  lecture.processingProgress = { stage: 'summarizing', completed: 0, total: 0, startedAt: now, stageStartedAt: now, lastUpdatedAt: now };
   await lecture.save().catch((error) => { active.delete(req.user.id); throw error; });
   runJob(lecture, req.user.id).catch((error) => console.error('[job]', error));
   res.status(202).json({ lecture: mapLecture(lecture, true) });

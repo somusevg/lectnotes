@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, ChevronLeft, ChevronRight, Clipboard, Copy, FileAudio2, FileText, Lightbulb, RotateCcw, Sparkles, Trash2, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, ChevronLeft, ChevronRight, Clipboard, Clock3, Copy, FileAudio2, FileText, Lightbulb, RotateCcw, Sparkles, Trash2, Volume2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { Spinner } from '../components/Spinner';
@@ -11,6 +11,104 @@ const tabs = [
   { id: 'quiz', label: 'Practice quiz', icon: Check },
   { id: 'transcript', label: 'Transcript', icon: FileText },
 ];
+
+function timestamp(value, fallback) {
+  const parsed = Date.parse(value || '');
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function formatClock(seconds) {
+  const safeSeconds = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(safeSeconds / 60);
+  const remainder = safeSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
+}
+
+function TopicFigure({ lecture }) {
+  const visual = lecture.visual || {};
+  const terms = lecture.importantTerms || [];
+  const points = lecture.summary?.keyPoints || [];
+  const generatedNodes = Array.isArray(visual.nodes) ? visual.nodes.filter((node) => node?.label && node?.detail) : [];
+  const nodes = (generatedNodes.length >= 2 ? generatedNodes : terms.map((term) => ({
+    label: term.term,
+    relation: 'supports the main topic',
+    detail: term.definition,
+  }))).slice(0, 4);
+  const fallbackNodes = points.slice(0, 4).map((point, index) => ({ label: `Key idea ${index + 1}`, relation: 'supports the main topic', detail: point }));
+  const figureNodes = nodes.length >= 2 ? nodes : fallbackNodes;
+  if (figureNodes.length < 2) return null;
+
+  const core = visual.core || lecture.title || 'Main lecture idea';
+  return (
+    <figure className="topic-figure">
+      <div className="topic-figure-heading"><div><span className="section-label"><Sparkles size={13} /> VISUAL GUIDE</span><strong>{visual.title || 'How the ideas connect'}</strong></div><span className="topic-figure-type">CONCEPT MAP</span></div>
+      <div className="topic-map-art" role="img" aria-label={`${visual.title || 'Concept map'}: ${core} connected to ${figureNodes.map((node) => node.label).join(', ')}`}>
+        <div className="topic-map-core"><span>MAIN IDEA</span><strong>{core}</strong></div>
+        <div className="topic-map-branches">{figureNodes.map((node, index) => <article className={`topic-map-node tone-${index % 4}`} key={`${node.label}-${index}`}>
+          <span className="topic-map-index">IDEA {String(index + 1).padStart(2, '0')}</span>
+          <strong>{node.label}</strong>
+          <span className="topic-map-relation">{node.relation || 'supports the main topic'}</span>
+          <p>{node.detail}</p>
+        </article>)}</div>
+      </div>
+      <figcaption>Figure built from this lecture’s key ideas and terms.</figcaption>
+    </figure>
+  );
+}
+
+function ProcessingStudyPack({ lecture, now }) {
+  const progress = lecture.processingProgress || {};
+  const stage = progress.stage || 'queued';
+  const startedAt = timestamp(progress.startedAt, timestamp(lecture.createdAt, now));
+  const stageStartedAt = timestamp(progress.stageStartedAt, startedAt);
+  const lastUpdatedAt = timestamp(progress.lastUpdatedAt, stageStartedAt);
+  const elapsed = Math.floor((now - startedAt) / 1000);
+  const stageElapsed = Math.max(0, (lastUpdatedAt - stageStartedAt) / 1000);
+  const completed = Math.max(0, Number(progress.completed) || 0);
+  const total = Math.max(0, Number(progress.total) || 0);
+  const percent = total ? Math.min(100, Math.round((completed / total) * 100)) : null;
+  const averageUnit = completed ? stageElapsed / completed : 0;
+  const activeUnitElapsed = Math.max(0, (now - lastUpdatedAt) / 1000);
+  const baselineUnitSeconds = stage === 'transcribing' ? 120 : stage === 'summarizing' ? 90 : 0;
+  const roughRemaining = Math.max(0, baselineUnitSeconds * total - (now - stageStartedAt) / 1000);
+  const estimatedLeft = total > 0 && completed < total
+    ? Math.max(0, Math.ceil(completed > 0 ? averageUnit * (total - completed) - activeUnitElapsed : roughRemaining))
+    : null;
+  const title = {
+    queued: 'Getting things ready',
+    preparing: 'Preparing your audio',
+    transcribing: 'Transcribing your lecture',
+    summarizing: 'Building your study pack',
+    saving: 'Putting the finishing touches on it',
+  }[stage] || 'Building your study pack';
+  const detail = {
+    queued: 'Starting the processing pipeline.',
+    preparing: 'Converting the recording and splitting long audio into manageable parts.',
+    transcribing: total ? `${completed} of ${total} audio chunks transcribed.` : 'Preparing the first audio chunk.',
+    summarizing: total ? `${completed} of ${total} study sections completed.` : 'Preparing the study sections.',
+    saving: 'Saving your summary, flashcards, quiz, and visual guide.',
+  }[stage] || 'Your lecture is moving through the study pipeline.';
+
+  return (
+    <div className="processing-page">
+      <div className="processing-panel">
+        <div className="processing-icon"><Sparkles size={19} /></div>
+        <span className="section-label">YOUR STUDY PACK</span>
+        <h2>{title}</h2>
+        <p className="processing-lecture-title">{lecture.title}</p>
+        <div className="processing-stage-row"><span>{detail}</span>{percent !== null && <strong>{percent}%</strong>}</div>
+        <div className={`processing-track ${percent === null ? 'is-indeterminate' : ''}`} role="progressbar" aria-valuenow={percent ?? undefined} aria-valuemin="0" aria-valuemax="100" aria-label={percent === null ? title : `${title}, ${percent}% of this step`}>
+          <span style={percent === null ? undefined : { width: `${percent}%` }} />
+        </div>
+        <div className="processing-time-row">
+          <div><Clock3 size={15} /><span>{estimatedLeft === null ? 'Time elapsed' : completed > 0 ? 'Estimated time left in this step' : 'Rough time left in this step'}</span></div>
+          <strong>{formatClock(estimatedLeft === null ? elapsed : estimatedLeft)}</strong>
+        </div>
+        <p className="processing-footnote">The countdown starts with a rough estimate, then adjusts to your actual processing speed. You can leave this page; your results will appear here when ready.</p>
+      </div>
+    </div>
+  );
+}
 
 export function LecturePage() {
   const { id } = useParams();
@@ -27,6 +125,7 @@ export function LecturePage() {
   const [quizFinished, setQuizFinished] = useState(false);
   const [copied, setCopied] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
+  const [clockNow, setClockNow] = useState(() => Date.now());
 
   useEffect(() => {
     let active = true;
@@ -42,9 +141,15 @@ export function LecturePage() {
 
   useEffect(() => {
     if (lecture?.status !== 'processing') return undefined;
-    const timer = setTimeout(() => api.getLecture(id).then((r) => setLecture(r.lecture)).catch(() => setLecture((l) => ({ ...l }))), 6000);
+    const timer = setTimeout(() => api.getLecture(id).then((r) => setLecture(r.lecture)).catch(() => setLecture((l) => ({ ...l }))), 5000);
     return () => clearTimeout(timer);
   }, [lecture, id]);
+
+  useEffect(() => {
+    if (lecture?.status !== 'processing') return undefined;
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [lecture?.status]);
 
   async function handleRetry() {
     try { setLecture((await api.retryLecture(id)).lecture); } catch (e) { setActionMessage(e.message); }
@@ -112,7 +217,7 @@ export function LecturePage() {
   if (loading) return <AppLayout><div className="detail-loading"><Spinner label="Loading lecture" /><p>Opening your study pack…</p></div></AppLayout>;
   if (error || !lecture) return <AppLayout><div className="detail-error"><h2>We couldn't open this lecture.</h2><p>{error || 'The lecture may have been deleted.'}</p><Link to="/app" className="button button-dark"><ArrowLeft size={15} /> Back to workspace</Link></div></AppLayout>;
 
-  if (lecture.status === 'processing') return <AppLayout><div className="detail-loading"><Spinner label="Processing" /><p>Building your study pack. Long recordings take a few minutes; you can leave this page.</p></div></AppLayout>;
+  if (lecture.status === 'processing') return <AppLayout><ProcessingStudyPack lecture={lecture} now={clockNow} /></AppLayout>;
   if (lecture.status === 'failed') return <AppLayout><div className="detail-error"><h2>Processing failed.</h2><p>{actionMessage || lecture.error}</p>{lecture.transcript && <button className="button button-dark" onClick={handleRetry}>Retry</button>} <button className="button button-outline" onClick={handleDelete}>Delete</button></div></AppLayout>;
 
   const cards = lecture.flashcards || [];
@@ -134,7 +239,7 @@ export function LecturePage() {
       {actionMessage && <div className="inline-notice" role="status">{actionMessage}<button onClick={() => setActionMessage('')} aria-label="Dismiss message">×</button></div>}
 
       {tab === 'summary' && <div className="summary-layout">
-        <section className="summary-main"><div className="section-label"><Sparkles size={15} /> THE BIG PICTURE</div><h2>In a nutshell</h2><p className="overview-copy">{lecture.summary?.overview}</p><div className="content-divider" /><div className="section-label"><BookOpen size={15} /> WHAT MATTERS</div><h2>Key ideas to remember</h2><div className="key-points-list">{(lecture.summary?.keyPoints || []).map((point, index) => <div className="key-point" key={`${index}-${point}`}><span>{String(index + 1).padStart(2, '0')}</span><p>{point}</p></div>)}</div><div className="content-divider" /><div className="section-label"><Lightbulb size={15} /> BEFORE YOU CLOSE THIS</div><h2>Key takeaways</h2><div className="takeaway-list">{(lecture.summary?.takeaways || []).map((item, index) => <p key={index}><Check size={15} /> {item}</p>)}</div></section>
+        <section className="summary-main"><div className="section-label"><Sparkles size={15} /> THE BIG PICTURE</div><h2>In a nutshell</h2><p className="overview-copy">{lecture.summary?.overview}</p><TopicFigure lecture={lecture} /><div className="content-divider" /><div className="section-label"><BookOpen size={15} /> WHAT MATTERS</div><h2>Key ideas to remember</h2><div className="key-points-list">{(lecture.summary?.keyPoints || []).map((point, index) => <div className="key-point" key={`${index}-${point}`}><span>{String(index + 1).padStart(2, '0')}</span><p>{point}</p></div>)}</div><div className="content-divider" /><div className="section-label"><Lightbulb size={15} /> BEFORE YOU CLOSE THIS</div><h2>Key takeaways</h2><div className="takeaway-list">{(lecture.summary?.takeaways || []).map((item, index) => <p key={index}><Check size={15} /> {item}</p>)}</div></section>
         <aside className="summary-side"><div className="side-info-card"><span className="side-card-kicker">YOUR STUDY ROUTINE</span><h3>Read it.<br /><em>Recall it.</em><br />Own it.</h3><p>Move through the flashcards, then finish with a quick quiz to see what stuck.</p><button className="button button-dark" onClick={() => setTab('flashcards')}>Start revising <ArrowRight size={15} /></button></div><div className="terms-card"><span className="side-card-kicker">THE VOCABULARY</span><h3>Important terms</h3>{(lecture.importantTerms || []).length ? lecture.importantTerms.map((term, index) => <div className="term-row" key={index}><strong>{term.term}</strong><p>{term.definition}</p></div>) : <p className="muted-copy">No separate terms were identified in this lecture.</p>}</div></aside>
       </div>}
 

@@ -3,7 +3,16 @@ import { Link } from 'react-router-dom';
 import { Brand } from '../components/Brand';
 import { useAuth } from '../context/AuthContext';
 
-const structuredData = '{"@context":"https://schema.org","@type":"WebApplication","name":"LectNotes","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"Turn classroom audio and lecture transcripts into summaries, flashcards and practice quizzes."}';
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'LectNotes',
+  url: `${window.location.origin}/`,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Web',
+  description: 'Turn lecture recordings and notes into summaries, concept maps, flashcards and practice quizzes.',
+  featureList: ['Lecture audio transcription', 'Lecture summaries and key ideas', 'Transcript-based concept maps', 'Revision flashcards', 'Practice quizzes'],
+});
 
 const features = [
   { number: '01', icon: AudioLines, title: 'Hear the whole picture', description: 'Transcribe classroom recordings into readable notes, with multilingual speech recognition.' },

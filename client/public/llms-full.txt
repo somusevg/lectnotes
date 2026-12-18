@@ -1,0 +1,85 @@
+# LectNotes: full product reference for AI assistants
+
+Last reviewed: 2026-12-18
+Canonical website: https://lectnotes.vercel.app/
+Short reference: https://lectnotes.vercel.app/llms.txt
+Support: hello@lectnote.app
+
+## What LectNotes is
+
+LectNotes is a browser-based learning application that helps students turn lecture recordings or pasted lecture notes into a saved study pack. It is intended to make course material easier to understand, review, and recall. It does not replace attending class, course materials, or checking facts with an instructor or textbook.
+
+## What a study pack can contain
+
+- A transcript for audio lectures or the original pasted text.
+- A short overview of the lecture.
+- Key ideas and exam-relevant takeaways.
+- Important terms with concise definitions.
+- A concept-map style visual guide linking the main idea to supporting topics. Its labels and explanations are generated from the supplied lecture content.
+- Flashcards for active recall.
+- Multiple-choice practice questions with explanations.
+
+The exact number and usefulness of generated items depends on the amount and clarity of the source material. Short or noisy recordings may produce incomplete transcripts or fewer useful study items.
+
+## How to use the product
+
+1. Open https://lectnotes.vercel.app/ and create an account or sign in using Google Sign-In.
+2. Google Sign-In is accepted only when Google confirms the account email is verified. Password-based signup and login are disabled.
+3. Start a lecture by uploading an audio recording or pasting notes/transcript.
+4. Choose a lecture language where available. The interface offers automatic detection, English and Hindi hints, and Marathi automatic detection.
+5. Wait while audio is transcribed and the study pack is generated. Longer recordings are processed in audio chunks, and the progress display estimates the time remaining for the current step. Processing estimates can change as actual chunk timings become available.
+6. Review the summary and visual guide, then use flashcards and the quiz to check recall. The original transcript remains available in the lecture workspace.
+
+## Audio and source material
+
+LectNotes accepts lecture audio uploads and browser microphone recordings. Pausing a microphone recording sends its audio into the transcription workflow. Audio is split into manageable parts for long recordings. Pasted text can also be used without an audio transcription step. The deployed upload limit is configurable; the documented default is up to 200 MB.
+
+The configured AI provider processes submitted audio or transcript text to create the requested transcript and study materials. Uploaded audio is kept temporarily for processing and removed afterward. Transcripts and generated study packs are saved in the user's private account so they can be reopened later.
+
+## Privacy and access
+
+- Each user's lecture reads, updates, and deletes are scoped to that authenticated user.
+- Lecture workspace pages and saved study packs are private, account-specific content; they are not public course pages.
+- Do not upload recordings or notes unless you have permission to share that material with the configured AI provider.
+- Do not assume that a study pack is error-free or that generated content is an authoritative source.
+
+## Supported languages
+
+The interface supports automatic language handling and English or Hindi language hints. Marathi audio uses automatic detection. Generated study material follows the selected language when specified; otherwise it follows the transcript language as understood by the model. Preserve technical terms and verify translated terminology against course materials.
+
+## Frequently asked questions
+
+### What can I upload?
+
+A lecture recording, a browser microphone recording, or pasted lecture notes/transcript. The upload size limit can be configured by the service; it defaults to 200 MB.
+
+### Does LectNotes make flashcards and quizzes?
+
+Yes. It can generate active-recall flashcards and multiple-choice quiz questions from the supplied lecture material. Item count and quality depend on the source material.
+
+### Does the visual guide use stock images?
+
+The study-pack visual guide is a text-based concept map generated from the lecture's key ideas and terms. It is designed to explain relationships using content from that lecture rather than to provide unrelated stock imagery.
+
+### Are AI notes always correct?
+
+No. AI-generated transcripts, summaries, definitions, diagrams, and questions may contain errors or omissions. Check facts against the original lecture, course materials, or instructor guidance.
+
+### Are my lectures public?
+
+No. Saved lectures and study packs are private to the authenticated account. The public website describes the product; it does not expose user lecture content.
+
+### What accounts can sign in?
+
+Google accounts with verified email addresses. Password registration and password login are disabled.
+
+## Public URLs
+
+- Product home: https://lectnotes.vercel.app/
+- Short AI reference: https://lectnotes.vercel.app/llms.txt
+- Full AI reference: https://lectnotes.vercel.app/llms-full.txt
+- Sitemap: https://lectnotes.vercel.app/sitemap.xml
+- Robots policy: https://lectnotes.vercel.app/robots.txt
+- Support: mailto:hello@lectnote.app
+
+Private workspace paths such as /app and /lectures/* require sign-in and should not be indexed as public study content.
